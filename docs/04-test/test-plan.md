@@ -100,6 +100,7 @@
 |---|---|---|
 | T-D01 | Worker 프록시 `redirect: 'manual'`로 302 그대로 전달 | ✅ 2026-11-28 운영 B1 → 302 `kauth.kakao.com`, B2 → 302 `/` |
 | T-D06 | Worker 정적 자산: SPA 폴백·`_headers` 캐시·`/api/health` 프록시 | ✅ 2026-11-27 배포: `/` 캐디하루, `/calendar` 200, `/assets/*` immutable, `/api/health` 프록시 200 |
+| T-D08 | 잠든 Render 깨우기 (15분 이상 쉰 뒤 운영 접속) | ❌ 2026-11-29 Worker 경유 A1이 0.2초 만에 502, 1분 40초 동안 깨어나지 않음(Worker 로그). 직접 요청은 12~13초 만에 깨움(2회). → SPA 직접 깨우기 추가(architecture §5.3). **배포 뒤 다시 확인** |
 | T-D07 | 프록시 설정 누락 시 1101 대신 503 `proxy not configured` | 로컬 `wrangler dev` ✅ 2026-11-27 |
 | T-D02 | 여러 `Set-Cookie` 헤더가 프록시를 거쳐도 모두 전달 | ✅ 2026-11-28 B2의 state 삭제 + `__Host-sid` 두 개 → 로그인 후 B4 200 |
 | T-D03 | Render Docker 이미지 빌드·기동, `/api/health` 200 | ✅ 2026-11-27 `https://caddy-haru.onrender.com/api/health` → 200, `version` = main 커밋 |
@@ -113,3 +114,4 @@
 - 2026-11-28 운영 배포 확인: T-D01·02·04·05 통과
 - 2026-11-28 인증 구현: T-U07~09, T-I11·12, T-E21~25 추가. T-E01·08·09·11 통과, T-I10·E10·E12 일부 통과. 통합 테스트 실행 방식(§1) 기록
 - 2026-11-28 인증 화면: T-W04·05·08·09 통과(Vitest 컴포넌트·단위, jsdom + Testing Library 도입). Playwright는 아직 설정하지 않음(T-W01·02·03·10 때 추가). T-U06(주소 쿼리 파서)은 이번 범위에 없음(달력·통계 때)
+- 2026-11-29 T-D08 추가(실패): 잠든 Render가 Worker 경유 요청으로 깨어나지 않음. 직접 깨우기 단위 테스트를 `server-wake.test.ts`에 추가

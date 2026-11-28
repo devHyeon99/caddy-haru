@@ -9,6 +9,7 @@ import {
   markServerResponded,
   resetWakeForTest,
   retryWake,
+  setDirectWakeUrlForTest,
   WakeCancelledError,
 } from './server-wake';
 
@@ -136,5 +137,52 @@ describe('server-wake (T-W04, NFR-002)', () => {
     expect(isServerProbablyAsleep()).toBe(false);
     markServerResponded(Date.now() - 14 * 60_000 - 1);
     expect(isServerProbablyAsleep()).toBe(true);
+  });
+
+  // 잠든 Render는 Worker 경유 요청으로 깨어나지 않는다 → 브라우저가 직접 깨운다 (architecture §5.3, 2026-11-29)
+  describe('Render 직접 깨우기', () => {
+    const DIRECT = 'https://caddy-haru.onrender.com/api/health';
+
+    it('A1이 실패하면 Render 주소로 no-cors·쿠키 없이 깨우기 요청을 보낸다', async () => {
+      setDirectWakeUrlForTest(DIRECT);
+      let up = false;
+      const api = installFakeApi((req) =>
+        req.path === DIRECT ? new Response(null) : up ? healthOk() : gateway(502),
+      );
+      const done = vi.fn();
+      void ensureAwake({ mode: 'boot' }).then(done);
+      await vi.advanceTimersByTimeAsync(0);
+
+      const direct = api.calls.filter((c) => c.path === DIRECT);
+      expect(direct).toHaveLength(1);
+      expect(direct[0]?.init).toMatchObject({ mode: 'no-cors', credentials: 'omit' });
+
+      up = true;
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(done).toHaveBeenCalled(); // 깨어났는지는 Worker 경유 A1로 판단
+    });
+
+    it('깨어 있으면(첫 A1 200) 직접 요청을 보내지 않는다', async () => {
+      setDirectWakeUrlForTest(DIRECT);
+      const api = installFakeApi(() => healthOk());
+      await ensureAwake({ mode: 'boot' });
+      expect(api.paths()).toEqual(['GET /api/health']);
+    });
+
+    it('직접 요청이 기다리는 중이면 또 보내지 않는다', async () => {
+      setDirectWakeUrlForTest(DIRECT);
+      const api = installFakeApi((req) => (req.path === DIRECT ? hang(undefined) : gateway(502)));
+      void ensureAwake({ mode: 'boot' });
+      await vi.advanceTimersByTimeAsync(9_000); // A1 4번
+      expect(api.calls.filter((c) => c.path === '/api/health').length).toBeGreaterThanOrEqual(3);
+      expect(api.calls.filter((c) => c.path === DIRECT)).toHaveLength(1);
+    });
+
+    it('로컬(개발 빌드)에서는 직접 요청이 없다', async () => {
+      const api = installFakeApi(() => gateway(502));
+      void ensureAwake({ mode: 'boot' });
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(api.calls.every((c) => c.path === '/api/health')).toBe(true);
+    });
   });
 });
