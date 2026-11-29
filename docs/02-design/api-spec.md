@@ -1,6 +1,6 @@
 # API 명세
 
-> 상태: **확정** · 최종 수정일: 2026-11-28
+> 상태: **확정** · 최종 수정일: 2026-11-29
 > 선행 문서: SRS(Must 확정), `architecture.md`(검토중), `data-model.md`(검토중)
 > 관련 결정: ADR-0004 DB 세션 · ADR-0005 데이터 분리(남의 ID = 404) · **ADR-0008 에러 응답 형식**
 > 요청·응답 타입은 `packages/shared/src/api/`에 TypeScript로 한 번만 정의하고 web·api가 같이 쓴다(ADR-0007).
@@ -326,7 +326,8 @@ Set-Cookie: __Host-sid=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0
 | (다른 필드) | — | — | — | `id`·`userId`·`hiddenAt` 등을 보내면 거부 | 400 `UNKNOWN_FIELD` | NFR-003 |
 
 - 이름 비교는 공백 제거 후 **대소문자·전각 그대로** 비교한다("가나 CC"와 "가나 cc"는 다른 이름). DB 부분 유니크 인덱스와 같은 기준.
-- C3 본문이 비어 있으면(`{}`) 400 `VALIDATION_FAILED`.
+- C3 본문이 비어 있으면(`{}`) 400 `VALIDATION_FAILED`(`fields` 없음).
+- 본문이 JSON 객체가 아니면(배열 등) 400 `VALIDATION_FAILED`(`fields` 없음). 경로 `:id`는 `1`~`2147483647`의 십진수만(앞자리 0·부호·소수점 불가), 아니면 400 + `fields: [{ field: "id", code: "INVALID_FORMAT" }]`. 경로·쿼리 문자열을 숫자로 자동 변환하지 않는다.
 
 ### C1. `GET /api/golf-clubs` — 내 골프장 목록
 
@@ -866,3 +867,4 @@ Cache-Control: no-store
 - 2026-11-27 §11 테스트 표를 `test-plan.md` §4(T-E01~20)로 이관. 프록시 비밀 테스트(T-E11) 추가
 - 2026-11-27 Base URL 설명: Pages Functions → Worker 프록시 (ADR-0002 개정)
 - 2026-11-28 인증 구현 반영: §1.3 `Cache-Control: no-store`를 모든 API 응답으로(구현이 전역 미들웨어), B2에 카카오 기타 오류·`code` 없음 → `error=kakao`와 검사 순서 추가
+- 2026-11-29 골프장 구현 반영(동작 변경 없음, 명확화): §7에 본문이 객체가 아닐 때·`:id` 형식 규칙 추가. `INVALID_JSON`은 본문 파싱이 미들웨어보다 먼저라 프록시 비밀·Origin 검사보다 먼저 응답될 수 있음(요청 ID는 예외 필터가 붙임)
