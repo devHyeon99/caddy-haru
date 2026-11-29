@@ -1,6 +1,6 @@
 # 데이터 모델
 
-> 상태: **확정** · 최종 수정일: 2026-11-27
+> 상태: **확정** · 최종 수정일: 2026-11-29
 > 선행 조건: SRS Must 확정, `architecture.md`(검토중), ADR-0004 세션, ADR-0005 데이터 분리
 > 관련 결정: **ADR-0003 ORM = Drizzle** · ADR-0005 복합 FK
 > 용어는 `../00-overview/glossary.md`의 영문 코드명을 따른다. 테이블·컬럼은 `snake_case`, 코드는 `camelCase`.
@@ -336,3 +336,4 @@ WHERE user_id = $1                                     -- NFR-003
 - 2026-11-27 **확정** (사용자 승인, M1 설계 확정). 이후 변경은 이 이력에 기록한다
 - 2026-11-27 §7 테스트 표를 `test-plan.md` §3(T-I01~10)으로 이관
 - 2026-11-28 `users`·`sessions` 구현(Drizzle `apps/api/src/database/schema.ts`, 마이그레이션 `apps/api/drizzle/0000_init_users_sessions.sql`). DDL 변경 없음. 제약 이름은 PostgreSQL 기본 이름(`users_provider_check`, `sessions_token_hash_check`, `sessions_user_id_fkey`)으로 명시
+- 2026-11-29 `golf_clubs`·`rounds` 구현(마이그레이션 `apps/api/drizzle/0001_golf_clubs_rounds.sql`). DDL 변경 없음. 이름 없는 CHECK·FK는 PostgreSQL 기본 이름으로 명시(`golf_clubs_name_check`·`golf_clubs_default_caddy_fee_check`·`golf_clubs_user_id_fkey`, `rounds_slot_check`·`rounds_caddy_fee_check`·`rounds_over_fee_check`·`rounds_nine_ext_count_check`·`rounds_user_id_fkey`). `rounds`는 골프장 삭제·숨기기 판단을 위해 테이블만 먼저 만듦(라운드 API는 다음 작업). C1 이름 정렬은 `COLLATE "C"`(코드 포인트 순 = 한글 가나다순, DB 기본 콜레이션과 무관)

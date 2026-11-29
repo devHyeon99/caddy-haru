@@ -60,5 +60,5 @@ export async function createTestApp(databaseUrl: string): Promise<TestApp> {
 
 /** 테스트마다 데이터만 비운다 (스키마는 global-setup이 만든다) */
 export async function truncateAll(pool: pg.Pool): Promise<void> {
-  await pool.query('TRUNCATE users, sessions RESTART IDENTITY CASCADE');
+  await pool.query('TRUNCATE users, sessions, golf_clubs, rounds RESTART IDENTITY CASCADE');
 }

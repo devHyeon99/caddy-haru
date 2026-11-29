@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@caddy-haru/shared';
+import type { ApiFieldError, ErrorCode } from '@caddy-haru/shared';
 
 /** 에러 코드별 HTTP 상태와 기본 메시지 — api-spec.md §2.3 (ADR-0008) */
 export const ERROR_DEFINITIONS: Record<ErrorCode, { status: number; message: string }> = {
@@ -32,6 +32,8 @@ export class AppError extends Error {
   constructor(
     readonly code: ErrorCode,
     message?: string,
+    /** 400 VALIDATION_FAILED의 필드별 상세 (api-spec §2.2, AC-001-2: 여러 필드를 한 번에) */
+    readonly fields?: ApiFieldError[],
   ) {
     super(message ?? ERROR_DEFINITIONS[code].message);
     this.status = ERROR_DEFINITIONS[code].status;

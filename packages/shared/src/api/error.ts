@@ -22,11 +22,17 @@ export type ErrorCode = (typeof ERROR_CODES)[number];
 export type FieldErrorCode =
   'REQUIRED' | 'INVALID_TYPE' | 'INVALID_FORMAT' | 'OUT_OF_RANGE' | 'TOO_LONG' | 'UNKNOWN_FIELD';
 
+export interface ApiFieldError {
+  field: string;
+  code: FieldErrorCode | ErrorCode;
+  message: string;
+}
+
 export interface ApiError {
   error: {
     code: ErrorCode;
     message: string;
-    fields?: { field: string; code: FieldErrorCode | ErrorCode; message: string }[];
+    fields?: ApiFieldError[];
     requestId: string;
   };
 }

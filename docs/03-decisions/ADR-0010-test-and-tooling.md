@@ -34,3 +34,4 @@
 
 ## 변경 이력
 - 2026-11-28 화면 컴포넌트 테스트 도구(jsdom + Testing Library) 추가 — 인증 화면 구현(T-W04·05·08·09)
+- 2026-11-29 입력 검증 라이브러리 `class-validator` 0.15.1 + `class-transformer` 0.5.1 추가 — architecture §3.2의 전역 `ValidationPipe`(`whitelist`·`forbidNonWhitelisted`)가 쓰는 NestJS 기본 조합. 숫자 자동 변환은 끔(`"150000"` → 400). 실패는 api-spec §2.2 필드 코드로 바꿔 `fields`에 모음(`apps/api/src/common/validation/`)

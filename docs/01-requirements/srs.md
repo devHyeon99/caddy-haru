@@ -1,6 +1,6 @@
 # 소프트웨어 요구사항 명세서 (SRS)
 
-> 상태: **Must 확정** (Should·Could는 초안) · 최종 수정일: 2026-11-27
+> 상태: **Must 확정** (Should·Could는 초안) · 최종 수정일: 2026-11-29
 > 구성은 IEEE 830 / ISO 29148을 간소화했다.
 
 ## 1. 개요
@@ -186,14 +186,14 @@
 | FR-001 | ui-design SCR-02 · api-spec D3 · data-model §3.4 | | | 설계 확정 |
 | FR-002 | ui-design SCR-02 · api-spec D3·D4 · data-model §3.4 | | | 설계 확정 |
 | FR-003 | ui-design SCR-02e·DLG-01 · api-spec D2·D4·D5 | | | 설계 확정 |
-| FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | | | 설계 확정 |
+| FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | `apps/api/src/golf-clubs/` (API) | T-I06~08 · T-E17 · T-E02·03·07 | API 구현 (화면 대기) |
 | FR-005 | ui-design §3.2·SCR-02 · api-spec D1·D3(409) · data-model §3.4 유니크 | | | 설계 확정 |
-| FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | | | 설계 확정 |
-| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | | | 설계 확정 |
+| FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | `apps/api/src/golf-clubs/` (C1·C2·C3) | T-E13·17 | API 구현 (자동 채움은 라운드 화면 때) |
+| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) | T-E18(일부) | API 구현 (라운드 때 D1·E1 확인) |
 | FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | | | 설계 확정 |
 | FR-010 | ui-design SCR-03·03d · api-spec E1·D1 | | | 설계 확정 |
 | FR-011 | ui-design SCR-04·01 · api-spec E1 · data-model §5 | | | 설계 확정 |
-| FR-040 | ui-design SCR-06·00 · api-spec B1~B4 · architecture §4 · ADR-0004 | | | 설계 확정 |
+| FR-040 | ui-design SCR-06·00 · api-spec B1~B4 · architecture §4 · ADR-0004 | `apps/api/src/auth/` · `apps/web/src/` 로그인·깨우기·가드 | T-E08·09·21~25 · T-W04·05·08·09 · T-D05·08 | 구현·운영 확인 완료 |
 
 ## 변경 이력
 - 2026-11-26 초안 생성 (요구사항 후보 나열)
@@ -208,3 +208,4 @@
 - 2026-11-27 §6 추적성 매트릭스 "설계 문서" 칸 채움 (요구사항·인수 조건 변경 없음)
 - 2026-11-27 §6 상태 칸 "설계 확정" (설계 4종 사용자 승인)
 - 2026-11-27 §1 목적에 앱 이름 "캐디하루" 표기 (요구사항·인수 조건 변경 없음)
+- 2026-11-29 §6 추적성 매트릭스에 구현 위치·테스트 기입: FR-040(구현·운영 확인 완료), FR-004·006·007(골프장 API). 요구사항·인수 조건 변경 없음
