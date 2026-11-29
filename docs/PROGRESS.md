@@ -32,7 +32,8 @@
 - [x] 2026-11-27 **앱 이름 = 캐디하루** (영문 CaddyHaru, 식별자 `caddy-haru`, 헌장 §0). GitHub 공개 저장소 `devHyeon99/caddy-haru` 생성
 - [x] 2026-11-28 **인증 API 구현 (FR-040, 브랜치 `feat/auth`)**: Drizzle 0.45.4(`users`·`sessions`, 마이그레이션 `0000`), lazy DB 연결, 카카오 OAuth B1·B2, DB 세션(`__Host-sid`, SHA-256 해시, 30일 슬라이딩), B3 로그아웃, B4 me, 전역 `SessionGuard`·`@Public()`·`@CurrentUser()`, `ProxySecretMiddleware`·`OriginCheckMiddleware`, ADR-0008 전역 예외 필터·`X-Request-Id`. 테스트 47개(실제 PG 17), CI에 postgres 서비스, `deploy-api.yml`(CI 성공 → 마이그레이션 → 배포 훅). 테스트가 `/api/health` `@Public()` 누락(401) 버그를 잡음
 - [x] 2026-11-28 **인증 화면 구현 (FR-040, 브랜치 `feat/auth-screens`)**: fetch 래퍼(`shared/api/client.ts`: ADR-0008 에러 파싱, 401 → 캐시 비우고 `/login` replace, 502·503·504·시간 초과 → 깨우기, 조회 1회 재시도·저장 재전송 없음, 14분 사전 확인), 깨우기 상태(`server-wake.ts`: 1.5초·3초·8초·3분), SCR-00 깨우기·SCR-00o 오버레이·SCR-06 로그인(`/login?error=` 문구, 카카오 버튼 가이드 값)·인증 가드(B4)·SCR-05 로그아웃(B3). 테스트 43개(T-W04·05·08·09, AC-040-3·4·5), jsdom + Testing Library 추가(ADR-0010). 초기 JS **gzip 123KB**. 로컬 API·DB로 로그인 오류·로그아웃 뒤로 가기·깨우기 화면 확인
-- [x] 2026-11-29 **운영 버그 수정: 잠든 Render가 깨어나지 않음** — Worker 경유 `/api/health`가 즉시 502(T-D08 ❌). SPA가 Render 주소로 직접 `no-cors` 깨우기 요청을 보내도록 변경(architecture §5.3·ADR-0002 개정, 사용자 승인). 배포 뒤 T-D08 재확인 필요
+- [x] 2026-11-29 **운영 버그 수정: 잠든 Render가 깨어나지 않음** — Worker 경유 `/api/health`가 즉시 502(T-D08 ❌). SPA가 Render 주소로 직접 `no-cors` 깨우기 요청을 보내도록 변경(architecture §5.3·ADR-0002 개정, 사용자 승인, PR #9 병합)
+- [x] 2026-11-29 **운영 확인 (사용자 실기기)**: T-D08 통과(17분 이상 무접속 뒤 깨우기 화면 → 약 30초 안에 로그인 화면), T-W08 운영 확인(로그인 → 로그아웃 → 뒤로 가기 → 로그인 화면). **인증(FR-040) 운영 확인 끝**
 - [x] 2026-11-27 **ADR-0009 프론트 라이브러리 결정:** React Router · TanStack Query(메모리 캐시만, 저장 재시도 없음, 포커스 시 재요청 끔) · vanilla-extract · Radix Dialog + vaul. 시트 열림 = 주소 `date`, 뒤로 가기 = 닫기
 
 ## 확정된 핵심 사항 (요약)
@@ -66,8 +67,8 @@
 3. [x] ~~첫 배포~~ (2026-11-27): Render Docker(Singapore 권장, Free) + Worker `caddy-haru` → `https://caddy-haru.eomhh99.workers.dev/api/health` 200. 카카오 Redirect URI 교체 완료(2026-11-28)
 4. [ ] Must 구현 (권장 순서: 인증(DB·세션) → 골프장 → 라운드 → 달력·통계)
    - [x] 인증 API (PR #4 병합, 2026-11-28) — 운영에서 카카오 로그인 → B4 `id: 1` 확인 (T-D05)
-   - [x] 인증 화면 (PR 검토 중, 2026-11-28): 로그인·깨우기·오버레이·가드·로그아웃. **병합 뒤 운영에서 실기기 로그인 → 로그아웃 → 뒤로 가기 확인**, 잠든 서버(15분 이상 뒤)에서 깨우기 화면 확인
-   - [ ] 골프장 (FR-004·006): `golf_clubs` 스키마, C1~C4, `ValidationPipe`(400 `fields`)·`INVALID_JSON` 처리, 격리 테스트 T-E02~07 시작
+   - [x] 인증 화면 (PR #6 병합, 2026-11-28): 로그인·깨우기·오버레이·가드·로그아웃. 운영 실기기 로그아웃 뒤로 가기(T-W08)·잠든 서버 깨우기(T-D08, PR #9) 확인 2026-11-29
+   - [ ] **← 다음 작업** 골프장 (FR-004·006): `golf_clubs` 스키마, C1~C4, `ValidationPipe`(400 `fields`)·`INVALID_JSON` 처리, 격리 테스트 T-E02~07 시작
 5. [ ] (병행, Should) `use-cases.md`의 UC-00, UC-02 ~ UC-07 작성
 6. [ ] 사용자 할 일 (구현 시작 전까지)
    - [x] 카카오 개발자 콘솔 앱 등록 (2026-11-27, **Redirect URI는 임시 주소**)
