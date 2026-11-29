@@ -35,9 +35,11 @@
 - 원인: `pnpm deploy --legacy`가 workspace 패키지를 `/repo/packages/shared` 심볼릭 링크로 남김(최종 단계에 `/repo` 없음). 골프장 DTO가 처음으로 shared의 값(`FEE_MAX` 등)을 import. 그전에는 타입 import만 있어 컴파일 때 지워졌음
 - `Deploy API`(GitHub Actions)는 배포 훅 응답(200)만 보므로 Render 기동 실패를 모름
 - 수정(브랜치 `fix/docker-shared-package`): Dockerfile에서 링크를 실제 파일(package.json + dist)로 바꾸고, 최종 이미지에서 `node -e "require('@caddy-haru/shared')"`로 확인 → 같은 문제는 빌드 단계에서 실패. 로컬 이미지 기동·`/api/health` 200·`/api/golf-clubs` 401 확인
+- PR #13 병합 → 운영 `version` `dd0ddb9`(Deploy API 성공 약 1분 뒤), `/api/golf-clubs` 인증 없이 401 → **사용자 실기기에서 골프장 추가·수정·삭제 성공**
 - 앞으로: 배포 확인은 "Deploy API 성공"이 아니라 운영 `/api/health`의 `version`이 새 커밋인지로 본다
 
 ## 다음 세션에 넘길 것
-- `fix/docker-shared-package` 병합 → 운영 `version`이 새 커밋인지 확인 → 실기기 골프장 추가·수정·삭제
+- (완료) PR #13 병합·운영 확인
+- 라운드 구현 뒤 운영에서 골프장 숨김(라운드 있는 골프장 삭제) 재확인
 - (제안) CI에서 Docker 이미지 빌드·기동 확인, 또는 `deploy-api.yml`이 배포 뒤 `/api/health` `version`을 기다리게
 - 라운드(FR-001·002·003·005·008) + Playwright 설치
