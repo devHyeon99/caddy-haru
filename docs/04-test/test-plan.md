@@ -106,7 +106,7 @@
 | T-D08 | 잠든 Render 깨우기 (15분 이상 쉰 뒤 운영 접속) | ✅ 2026-11-29 재확인(PR #9 배포 뒤, 사용자 실기기): 17분 이상 무접속 뒤 운영 접속 → 깨우기 화면 → 약 30초 안에 로그인 화면. 이전 결과: ❌ 2026-11-29 Worker 경유 A1이 0.2초 만에 502, 1분 40초 동안 깨어나지 않음(Worker 로그). 직접 요청은 12~13초 만에 깨움(2회). → SPA 직접 깨우기 추가(architecture §5.3) |
 | T-D07 | 프록시 설정 누락 시 1101 대신 503 `proxy not configured` | 로컬 `wrangler dev` ✅ 2026-11-27 |
 | T-D02 | 여러 `Set-Cookie` 헤더가 프록시를 거쳐도 모두 전달 | ✅ 2026-11-28 B2의 state 삭제 + `__Host-sid` 두 개 → 로그인 후 B4 200 |
-| T-D03 | Render Docker 이미지 빌드·기동, `/api/health` 200 | ✅ 2026-11-27 `https://caddy-haru.onrender.com/api/health` → 200, `version` = main 커밋. ❌→✅ 2026-11-29 PR #11·#12 배포가 `Cannot find module '@caddy-haru/shared'`로 기동 실패(Render는 이전 이미지 유지, `version` `4eac88a`). PR #13(Dockerfile shared 복사 + 이미지 안 `require` 확인) 뒤 `version` `dd0ddb9`. **배포 확인은 `version`이 새 커밋인지로 본다**. 2026-11-29 라운드 브랜치 로컬 이미지: 기동, `/api/health` 200, `/api/rounds`·`/api/rounds/1` 401 |
+| T-D03 | Render Docker 이미지 빌드·기동, `/api/health` 200 | ✅ 2026-11-27 `https://caddy-haru.onrender.com/api/health` → 200, `version` = main 커밋. ❌→✅ 2026-11-29 PR #11·#12 배포가 `Cannot find module '@caddy-haru/shared'`로 기동 실패(Render는 이전 이미지 유지, `version` `4eac88a`). PR #13(Dockerfile shared 복사 + 이미지 안 `require` 확인) 뒤 `version` `dd0ddb9`. **배포 확인은 `version`이 새 커밋인지로 본다**. 2026-11-29 라운드 브랜치 로컬 이미지: 기동, `/api/health` 200, `/api/rounds`·`/api/rounds/1` 401. 병합(PR #15) 뒤 운영 `version` `81c1299`, Worker 경유 `/api/rounds`·`/api/rounds/1` 401 |
 | T-D04 | Render 배포 훅·자동 배포 끄기 | ✅ 2026-11-28 무료 플랜에 Deploy Hook 있음. Auto-Deploy 끔, `deploy-api.yml` 첫 실행: 마이그레이션 적용 → 훅 200 → `ff35f93` 배포 |
 | T-D05 | 카카오 동의 항목 없이 로그인 (운영 배포 후 실기기) | ✅ 2026-11-28 iOS 실기기: 동의 화면에 "회원번호"만 표시 → 로그인 → B4 `id: 1` (AC-040-1). 첫 시도 KOE006(콘솔 Redirect URI 미등록)은 콘솔 수정으로 해결 |
 
@@ -123,3 +123,4 @@
 - 2026-11-29 골프장 화면: T-W11 추가·통과, T-W10 일부(DLG-02), T-W01·02 수동 측정 추가
 - 2026-11-29 T-D03 회귀(shared 패키지 누락) 기록·재통과, T-W11 운영 실기기 확인 추가
 - 2026-11-29 라운드 API(D1~D5): T-U10·11 추가·통과, T-E02·03·04·05·07·12·13·14·15·16 통과, T-E06·10·18 라운드 부분 통과. 격리 표를 `isolation.e2e-spec.ts`로 옮김(골프장·라운드). T-D03 로컬 이미지 확인
+- 2026-11-29 라운드 API 운영 배포 확인: T-D03 재통과(`version` `81c1299`, `/api/rounds` 401)

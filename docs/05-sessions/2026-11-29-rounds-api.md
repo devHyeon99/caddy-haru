@@ -29,6 +29,12 @@
 - 없음
 
 ## 다음 세션에 넘길 것
-- 병합 뒤 운영 `/api/health`의 `version`이 새 커밋인지 확인 → `/api/rounds` 401 확인
+- ~~병합 뒤 운영 `/api/health`의 `version`이 새 커밋인지 확인 → `/api/rounds` 401 확인~~ (완료, 아래)
 - 라운드 화면 SCR-02·02e·DLG-01 + Playwright 설치(T-W01·02·03·10). 부 자동 선택(AC-005-1·2)·1~3부 모두 찬 날 막기(AC-005-4)·기본 캐디피 채우기(FR-006)·나인추가 금액 자동/직접 상태(AC-008-5)는 화면 책임
 - 운영에서 골프장 숨김 경로 재확인(라운드가 생긴 뒤)
+
+## 병합 뒤 운영 확인 (2026-11-29)
+- PR #15 병합(`81c1299`) → CI·Deploy API 성공
+- 운영 `/api/health` 200, `version` `bb66b5b` → **`81c1299`**(병합 커밋) — Render가 새 이미지로 기동했음
+- Worker 경유(`caddy-haru.eomhh99.workers.dev`): `/api/rounds?month=2026-12`·`/api/rounds/1`·`/api/golf-clubs` → 401 `UNAUTHENTICATED` (T-D03)
+- 로그인 상태의 실제 라운드 저장은 라운드 화면이 생긴 뒤 실기기로 확인
