@@ -9,6 +9,11 @@ import type { HealthResponse } from '@caddy-haru/shared';
  * - 3분이 지나면 실패 상태 → [다시 시도]로 처음부터.
  * - 브라우저가 오프라인이면 재시도를 멈추고 `online` 이벤트에 다시 시작한다(NFR-008).
  *
+ * - **A1이 실패하면 Render 주소로 직접 깨우기 요청도 보낸다**(`nudgeOrigin`, 2026-11-29 architecture §5.3 개정).
+ *   잠든 Render는 Worker 프록시를 거친 요청으로는 깨어나지 않고 곧바로 502를 돌려준다(운영 로그로 확인).
+ *   브라우저의 직접 요청은 12~13초 만에 깨운다. 응답은 읽지 않으며(`no-cors`), 쿠키도 보내지 않는다.
+ *   깨어났는지는 여전히 Worker를 거친 A1로 판단한다.
+ *
  * 상태는 이 모듈 하나에만 있고(동시에 여러 요청이 기다려도 A1 반복은 하나), React는
  * `useSyncExternalStore`로 읽는다(`use-wake-state.ts`).
  */
@@ -65,6 +70,16 @@ let deferred: Deferred | null = null;
 let run: AbortController | null = null;
 let lastResponseAt: number | null = null;
 let serverVersion: string | null = null;
+
+/**
+ * 직접 깨우기 주소 — 운영 빌드에서만. 로컬은 Vite 프록시가 바로 NestJS로 가므로 필요 없다.
+ * `wrangler.jsonc`의 `API_ORIGIN`과 같은 서버다(Render 무료 서비스는 1개).
+ */
+const DEFAULT_DIRECT_WAKE_URL = import.meta.env.PROD
+  ? 'https://caddy-haru.onrender.com/api/health'
+  : null;
+let directWakeUrl: string | null = DEFAULT_DIRECT_WAKE_URL;
+let nudgeInFlight = false;
 
 function setState(next: WakeState) {
   state = next;
@@ -170,6 +185,7 @@ async function loop(signal: AbortSignal) {
       succeed();
       return;
     }
+    nudgeOrigin();
 
     const startedAt = state.status === 'waking' ? state.startedAt : Date.now();
     if (Date.now() - startedAt >= WAKE_TIMING.giveUpAfterMs) {
@@ -222,6 +238,25 @@ async function pingHealth(signal: AbortSignal): Promise<boolean> {
   }
 }
 
+/**
+ * Render를 직접 깨운다 — 결과는 보지 않는다. 앞선 요청이 아직 기다리는 중이면 또 보내지 않는다.
+ * 깨어 있으면 첫 A1이 성공하므로 이 요청은 나가지 않는다.
+ */
+function nudgeOrigin() {
+  if (!directWakeUrl || nudgeInFlight) return;
+  nudgeInFlight = true;
+  fetch(directWakeUrl, { mode: 'no-cors', credentials: 'omit', cache: 'no-store' })
+    .catch(() => {})
+    .finally(() => {
+      nudgeInFlight = false;
+    });
+}
+
+/** 테스트 전용: 직접 깨우기 주소 바꾸기 */
+export function setDirectWakeUrlForTest(url: string | null) {
+  directWakeUrl = url;
+}
+
 function isOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
 }
@@ -257,5 +292,7 @@ export function resetWakeForTest() {
   deferred = null;
   lastResponseAt = null;
   serverVersion = null;
+  directWakeUrl = DEFAULT_DIRECT_WAKE_URL;
+  nudgeInFlight = false;
   state = { status: 'idle' };
 }

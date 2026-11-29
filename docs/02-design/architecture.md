@@ -381,6 +381,7 @@ sequenceDiagram
 | 상황 | SPA 동작 |
 |---|---|
 | 앱 시작 | 위 시퀀스. 깨어나기 전에는 로그인·저장 버튼 비활성 |
+| **Render 직접 깨우기** (2026-11-29 개정) | 잠든 Render는 **Worker 프록시를 거친 요청으로는 깨어나지 않고 0.2초 만에 502**를 돌려준다(운영 로그: 1분 40초 동안 502만). 브라우저·curl의 직접 요청은 12~13초 만에 깨운다. 그래서 A1이 실패하면 SPA가 `https://caddy-haru.onrender.com/api/health`로 **직접 깨우기 요청**을 함께 보낸다(`mode: 'no-cors'`, `credentials: 'omit'`, 응답은 읽지 않음, 기다리는 요청이 있으면 또 보내지 않음, 운영 빌드에서만). 깨어났는지는 계속 Worker 경유 A1로 판단한다. `/api/health`는 프록시 비밀 검사 예외이고 DB에 접근하지 않으므로 직접 호출해도 데이터가 노출되지 않는다. 원인(Cloudflare→Cloudflare 요청, 헤더 등)은 확정하지 못했다 |
 | 사용 중 다시 잠듦 (15분 이상 아무 요청 없음) | API 클라이언트가 마지막 성공 응답 시각을 기억한다. **14분 넘게 지났으면** 저장 등 요청 전에 `/api/health`부터 확인하고, 필요하면 "서버 깨우는 중" 오버레이를 띄운다. 입력 중인 폼 값은 그대로 유지 |
 | 요청이 3초 넘게 걸림 | 버튼에 진행 표시. GET은 502·503·504·네트워크 오류 시 깨우기 흐름 후 1회 재시도 |
 | 저장(POST/PATCH) 실패 | 자동 재시도하지 않고 "다시 저장" 안내. 같은 날짜·부 중복 금지(409)가 있어서 두 번 저장돼도 중복 행은 생기지 않는다 |
@@ -557,3 +558,4 @@ flowchart LR
 - 2026-11-27 §8.2 PR 브랜치 배포: `wrangler versions upload` → `wrangler preview` (Workers Builds 프리뷰 빌드 이름 불일치 오류)
 - 2026-11-27 §8.2 PR Preview: `wrangler.jsonc` `previews.vars`. Preview에는 `PROXY_SECRET`을 두지 않아 `/api`는 503(운영 API·데이터와 분리, 화면 확인 전용)
 - 2026-11-28 인증 구현 반영: §5.1 프록시 비밀 fail closed·로컬 Vite 프록시 헤더, §8.2 `deploy-api.yml`은 CI 성공 후(`workflow_run`) 마이그레이션 → 배포 훅
+- 2026-11-29 §5.3 Render 직접 깨우기 추가: 잠든 Render가 Worker 경유 요청에 즉시 502를 주고 깨어나지 않음(운영에서 발견, 사용자 승인)

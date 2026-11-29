@@ -134,8 +134,14 @@ flowchart LR
 - 감수할 점: 기본 주소가 `caddy-haru.pages.dev`에서 **`caddy-haru.eomhh99.workers.dev`**로 길어진다(미리보기: `*-caddy-haru.eomhh99.workers.dev`). 카카오 Redirect URI도 이 주소로 등록한다.
 - 확인: 로컬 `wrangler dev`에서 `/api/health` 프록시 200, SPA 폴백 200, `_headers` 장기 캐시 적용(2026-11-27).
 
+## 개정: 잠든 Render는 브라우저가 직접 깨운다 (2026-11-29, 사용자 승인)
+- 발견: 인증 화면 배포 뒤 운영에서, 15분 넘게 쉰 Render에 Worker 프록시를 거친 `/api/health`가 **0.2초 만에 502**를 받고 1분 40초 동안 깨어나지 않았다. 같은 때 Render 주소로 직접 보낸 요청은 13초 만에 깨웠다. 깨어난 뒤에는 Worker 경유도 정상이다.
+- 결정: 깨우기 흐름에서 A1이 실패하면 SPA가 Render 주소로 직접 `no-cors` 요청을 보내 깨운다(architecture §5.3). 같은 도메인·쿠키·프록시 비밀 구조는 그대로다.
+- 감수: Render 주소가 웹 코드에 들어간다(원래 공개 주소). 원인은 확정하지 못했다. 직접 요청에 `cf-connecting-ip` 헤더를 붙이면 Render 앞단 Cloudflare가 항상 403을 줘서 Worker 상황을 재현할 수 없었다.
+
 ## 변경 이력
 - 2026-11-27 작성·승인 (사용자 선택: React + NestJS, Render 무료, 크론 없이 시작)
 - 2026-11-27 후속 결정 연결: 세션 방식 ADR-0004(DB 세션), 데이터 분리 ADR-0005, 백업 ADR-0006, 모노레포 ADR-0007
 - 2026-11-27 ORM 결정 연결: ADR-0003(Drizzle)
 - 2026-11-27 **개정 (사용자 승인):** 프론트 호스팅을 Cloudflare Pages → Workers 정적 자산으로 (Pages가 "레거시"로 표시됨)
+- 2026-11-29 개정: 잠든 Render는 Worker 경유로 깨어나지 않음 → 브라우저 직접 깨우기
