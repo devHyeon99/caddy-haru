@@ -22,3 +22,11 @@ export function keysToInvalidateAfterRoundChange(playedOn: string) {
     queryKeys.monthlyStats(month),
   ];
 }
+
+/**
+ * 골프장 추가·수정·삭제(C2~C4) 뒤 무효화할 키 — ADR-0009, api-spec §7
+ * C1 목록과, 라운드 목록 전부(라운드 응답의 `golfClub.name`·`hidden`이 바뀔 수 있음: 이름 변경, AC-004-4 숨김)
+ */
+export function keysToInvalidateAfterGolfClubChange() {
+  return [queryKeys.golfClubs(), ['rounds'] as const];
+}

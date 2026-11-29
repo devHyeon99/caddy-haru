@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 import { ensureAwake } from '../../shared/api/server-wake';
+import { Toaster } from '../../shared/ui/Toaster';
 import { WakeOverlay } from './WakeOverlay';
 import { WakeScreen } from './WakeScreen';
 
@@ -27,6 +28,7 @@ export function RootLayout() {
     <>
       {awake ? <Outlet /> : <WakeScreen />}
       <WakeOverlay />
+      <Toaster />
     </>
   );
 }

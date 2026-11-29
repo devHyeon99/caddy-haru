@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RequireAuth } from '../features/auth/RequireAuth';
 import { RootLayout } from '../features/auth/RootLayout';
+import { EditGolfClubPage, NewGolfClubPage } from '../features/golf-clubs/GolfClubFormPage';
 import { HomePage } from '../features/home/HomePage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { NotFoundPage } from './NotFoundPage';
@@ -25,6 +26,9 @@ export const routes: RouteObject[] = [
             },
           },
           { path: '/settings', element: <SettingsPage /> },
+          // SCR-05f 골프장 추가·수정 (FR-004·006·007, ui-design §2)
+          { path: '/settings/golf-clubs/new', element: <NewGolfClubPage /> },
+          { path: '/settings/golf-clubs/:id', element: <EditGolfClubPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

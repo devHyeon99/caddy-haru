@@ -5,11 +5,11 @@ import { getServerVersion } from '../../shared/api/server-wake';
 import * as button from '../../shared/ui/button.css';
 import * as layout from '../../shared/ui/layout.css';
 import { logout } from '../auth/session';
+import { GolfClubList } from '../golf-clubs/GolfClubList';
 import * as s from './settings.css';
 
 /**
- * SCR-05 설정 — ui-design §4.10. 이번에는 "계정" 묶음(로그아웃, FR-040)만.
- * 골프장 목록(FR-004·006)은 골프장 구현 때 위에 추가한다.
+ * SCR-05 설정 — ui-design §4.10. "골프장" 묶음(C1, FR-004·006) + "계정" 묶음(로그아웃, FR-040)
  */
 export function SettingsPage() {
   const queryClient = useQueryClient();
@@ -26,6 +26,8 @@ export function SettingsPage() {
   return (
     <main className={layout.page}>
       <h1 className={layout.title}>설정</h1>
+
+      <GolfClubList />
 
       <section aria-labelledby="account-heading">
         <h2 id="account-heading" className={s.sectionTitle}>
