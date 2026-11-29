@@ -1,10 +1,7 @@
 import { createHash } from 'node:crypto';
-import { RequestMethod } from '@nestjs/common';
-import { DiscoveryService, MetadataScanner, ModulesContainer, Reflector } from '@nestjs/core';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
-import { IS_PUBLIC_KEY } from '../src/common/decorators/public.decorator.js';
+import { expectApiError, listRoutes, setCookies } from './support/http.js';
 import { createTestApp, TEST_ENV, type TestApp, truncateAll } from './support/test-app.js';
 
 // 인증 FR-040 · api-spec §6 B1~B4 · ADR-0004 · architecture §4·§5.1
@@ -264,56 +261,3 @@ describe.skipIf(!url)('인증 E2E (실제 PostgreSQL + 가짜 카카오)', () =>
     expectApiError(res, 'NOT_FOUND');
   });
 });
-
-/** ADR-0008 에러 형식 + X-Request-Id 일치 (T-E12) */
-function expectApiError(res: request.Response, code: string): void {
-  expect(res.headers['content-type']).toMatch(/^application\/json/);
-  expect(res.headers['cache-control']).toBe('no-store');
-  expect(res.body).toEqual({
-    error: { code, message: expect.any(String), requestId: res.headers['x-request-id'] },
-  });
-  expect(res.body.error.requestId).toMatch(/^[0-9a-f-]{36}$/);
-}
-
-function setCookies(res: request.Response): string[] {
-  const value = res.headers['set-cookie'] as unknown;
-  return Array.isArray(value) ? value : value ? [String(value)] : [];
-}
-
-type HttpMethod = 'get' | 'post' | 'put' | 'patch' | 'delete';
-
-/**
- * Nest에 등록된 모든 라우트와 @Public() 여부 (T-E08, 이후 T-E07 라우트 누락 감지에도 쓴다).
- * 컨트롤러 메타데이터를 직접 읽으므로 새 라우트를 만들면 자동으로 검사 대상이 된다.
- */
-function listRoutes(t: TestApp): { method: HttpMethod; path: string; isPublic: boolean }[] {
-  const discovery = new DiscoveryService(t.app.get(ModulesContainer));
-  const scanner = new MetadataScanner();
-  const reflector = t.app.get(Reflector);
-  const routes: { method: HttpMethod; path: string; isPublic: boolean }[] = [];
-  for (const wrapper of discovery.getControllers()) {
-    const instance = wrapper.instance as object | undefined;
-    if (!instance || !wrapper.metatype) continue;
-    const base = String(Reflect.getMetadata(PATH_METADATA, wrapper.metatype) ?? '');
-    const proto = Object.getPrototypeOf(instance) as object;
-    for (const name of scanner.getAllMethodNames(proto)) {
-      const handler = (proto as Record<string, unknown>)[name] as object;
-      const path = Reflect.getMetadata(PATH_METADATA, handler) as string | undefined;
-      const method = Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod | undefined;
-      if (path === undefined || method === undefined) continue;
-      const isPublic =
-        reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [handler as never, wrapper.metatype]) ??
-        false;
-      const full = `/api/${[base, path]
-        .map((p) => p.replace(/^\/|\/$/g, ''))
-        .filter(Boolean)
-        .join('/')}`;
-      routes.push({
-        method: RequestMethod[method].toLowerCase() as HttpMethod,
-        path: full,
-        isPublic,
-      });
-    }
-  }
-  return routes;
-}

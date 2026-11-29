@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   type ArgumentsHost,
   Catch,
@@ -6,7 +7,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import type { ApiError, ErrorCode } from '@caddy-haru/shared';
+import type { ApiError, ApiFieldError, ErrorCode } from '@caddy-haru/shared';
 import type { Request, Response } from 'express';
 import { AppError, ERROR_DEFINITIONS } from '../errors.js';
 
@@ -23,9 +24,14 @@ export class ApiExceptionFilter implements ExceptionFilter {
     const req = ctx.getRequest<Request>();
     const res = ctx.getResponse<Response>();
 
-    const { status, code, message } = toError(exception);
+    const { status, code, message, fields } = toError(exception);
+    // 본문 JSON 파싱(body-parser)은 Nest 미들웨어보다 먼저 돈다 → INVALID_JSON에는 아직 요청 ID가 없다
+    if (!req.requestId && !res.headersSent) {
+      req.requestId = randomUUID();
+      res.setHeader('X-Request-Id', req.requestId);
+    }
     const requestId = req.requestId ?? '';
-    const body: ApiError = { error: { code, message, requestId } };
+    const body: ApiError = { error: { code, message, ...(fields ? { fields } : {}), requestId } };
 
     const log = {
       requestId,
@@ -44,9 +50,22 @@ export class ApiExceptionFilter implements ExceptionFilter {
   }
 }
 
-function toError(exception: unknown): { status: number; code: ErrorCode; message: string } {
+function toError(exception: unknown): {
+  status: number;
+  code: ErrorCode;
+  message: string;
+  fields?: ApiFieldError[];
+} {
   if (exception instanceof AppError) {
-    return { status: exception.status, code: exception.code, message: exception.message };
+    return {
+      status: exception.status,
+      code: exception.code,
+      message: exception.message,
+      fields: exception.fields,
+    };
+  }
+  if (isJsonParseError(exception)) {
+    return { status: 400, code: 'INVALID_JSON', message: ERROR_DEFINITIONS.INVALID_JSON.message };
   }
   if (exception instanceof HttpException) {
     const code = HTTP_TO_CODE[exception.getStatus()];
@@ -67,3 +86,17 @@ const HTTP_TO_CODE: Partial<Record<number, ErrorCode>> = {
   401: 'UNAUTHENTICATED',
   404: 'NOT_FOUND',
 };
+
+/**
+ * 본문 JSON 파싱 실패 → 400 INVALID_JSON (api-spec §2.3).
+ * body-parser가 `type: 'entity.parse.failed'`인 오류를 내고, Nest는 이를 그대로 또는 400 HttpException으로 넘긴다.
+ */
+function isJsonParseError(exception: unknown): boolean {
+  const candidates = [exception, exception instanceof HttpException ? exception.cause : undefined];
+  return candidates.some(
+    (e) =>
+      typeof e === 'object' &&
+      e !== null &&
+      (e as { type?: unknown }).type === 'entity.parse.failed',
+  );
+}
