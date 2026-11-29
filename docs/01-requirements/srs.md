@@ -186,10 +186,10 @@
 | FR-001 | ui-design SCR-02 · api-spec D3 · data-model §3.4 | | | 설계 확정 |
 | FR-002 | ui-design SCR-02 · api-spec D3·D4 · data-model §3.4 | | | 설계 확정 |
 | FR-003 | ui-design SCR-02e·DLG-01 · api-spec D2·D4·D5 | | | 설계 확정 |
-| FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | `apps/api/src/golf-clubs/` (API) | T-I06~08 · T-E17 · T-E02·03·07 | API 구현 (화면 대기) |
+| FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | `apps/api/src/golf-clubs/` (API) · `apps/web/src/features/golf-clubs/` (화면) | T-I06~08 · T-E17 · T-E02·03·07 · T-W11 | API·화면 구현 (운영 배포 전) |
 | FR-005 | ui-design §3.2·SCR-02 · api-spec D1·D3(409) · data-model §3.4 유니크 | | | 설계 확정 |
-| FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | `apps/api/src/golf-clubs/` (C1·C2·C3) | T-E13·17 | API 구현 (자동 채움은 라운드 화면 때) |
-| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) | T-E18(일부) | API 구현 (라운드 때 D1·E1 확인) |
+| FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | `apps/api/src/golf-clubs/` (C1·C2·C3) · `GolfClubFormPage.tsx` (기본 캐디피 입력) | T-E13·17 · T-W11 | API·골프장 화면 구현 (자동 채움은 라운드 화면 때) |
+| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) · SCR-05f 안내 문구·바뀐 필드만 C3 | T-E18(일부) · T-W11 | API·화면 구현 (라운드 때 D1·E1 확인) |
 | FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | | | 설계 확정 |
 | FR-010 | ui-design SCR-03·03d · api-spec E1·D1 | | | 설계 확정 |
 | FR-011 | ui-design SCR-04·01 · api-spec E1 · data-model §5 | | | 설계 확정 |
@@ -209,3 +209,4 @@
 - 2026-11-27 §6 상태 칸 "설계 확정" (설계 4종 사용자 승인)
 - 2026-11-27 §1 목적에 앱 이름 "캐디하루" 표기 (요구사항·인수 조건 변경 없음)
 - 2026-11-29 §6 추적성 매트릭스에 구현 위치·테스트 기입: FR-040(구현·운영 확인 완료), FR-004·006·007(골프장 API). 요구사항·인수 조건 변경 없음
+- 2026-11-29 §6 FR-004·006·007에 골프장 화면(SCR-05·05f·DLG-02) 구현 위치·T-W11 기입. 요구사항·인수 조건 변경 없음
