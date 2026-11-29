@@ -29,6 +29,15 @@
 ## 새로 생긴 질문
 - 없음
 
+## 운영 확인 중 발견: API 기동 실패 (같은 날 이어서)
+- 사용자 실기기(PR #12 배포 뒤): 골프장 저장 → "저장하지 못했어요" + 오류 번호. 운영 `/api/health`의 `version`이 `4eac88a`(PR #9), `/api/golf-clubs`가 인증 없이 404 → 골프장 라우트가 없는 옛 서버
+- Render 로그(사용자 제공): PR #11·#12 배포 모두 `Cannot find module '@caddy-haru/shared'`로 종료 → Render는 이전 이미지를 유지
+- 원인: `pnpm deploy --legacy`가 workspace 패키지를 `/repo/packages/shared` 심볼릭 링크로 남김(최종 단계에 `/repo` 없음). 골프장 DTO가 처음으로 shared의 값(`FEE_MAX` 등)을 import. 그전에는 타입 import만 있어 컴파일 때 지워졌음
+- `Deploy API`(GitHub Actions)는 배포 훅 응답(200)만 보므로 Render 기동 실패를 모름
+- 수정(브랜치 `fix/docker-shared-package`): Dockerfile에서 링크를 실제 파일(package.json + dist)로 바꾸고, 최종 이미지에서 `node -e "require('@caddy-haru/shared')"`로 확인 → 같은 문제는 빌드 단계에서 실패. 로컬 이미지 기동·`/api/health` 200·`/api/golf-clubs` 401 확인
+- 앞으로: 배포 확인은 "Deploy API 성공"이 아니라 운영 `/api/health`의 `version`이 새 커밋인지로 본다
+
 ## 다음 세션에 넘길 것
-- 이 브랜치 PR·병합 뒤 운영 실기기 확인(골프장 추가·수정·삭제)
+- `fix/docker-shared-package` 병합 → 운영 `version`이 새 커밋인지 확인 → 실기기 골프장 추가·수정·삭제
+- (제안) CI에서 Docker 이미지 빌드·기동 확인, 또는 `deploy-api.yml`이 배포 뒤 `/api/health` `version`을 기다리게
 - 라운드(FR-001·002·003·005·008) + Playwright 설치
