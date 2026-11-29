@@ -1,6 +1,5 @@
 // Drizzle 스키마 — data-model.md §4 목표 DDL과 일치해야 한다 (ADR-0003).
 // 제약 이름도 §4(= PostgreSQL 기본 이름)와 같게 지정한다. T-I10이 실제 DB와 비교한다.
-// rounds는 골프장 삭제·숨기기(AC-004-4·6) 판단에 필요해 테이블만 먼저 만든다. 라운드 API는 다음 작업.
 import { sql } from 'drizzle-orm';
 import {
   check,

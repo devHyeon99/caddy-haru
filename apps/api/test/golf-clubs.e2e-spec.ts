@@ -1,28 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
-import { apiClient, expectApiError, listRoutes, loginAs } from './support/http.js';
+import { apiClient, expectApiError, loginAs } from './support/http.js';
 import { createTestApp, type TestApp, truncateAll } from './support/test-app.js';
 
 // 골프장 C1~C4 (FR-004·006·007, api-spec §7) · 격리 (NFR-003, ADR-0005, api-spec §3)
 const url = inject('testDatabaseUrl');
 
-/**
- * T-E07: 경로에 `:id`가 있는 라우트는 모두 이 표에 있어야 한다 → 격리 테스트(T-E02·03)가 이 표를 돈다.
- * 라운드 D2·D4·D5는 라운드 구현 때 추가한다.
- */
-const ISOLATION_ROUTES = [
-  {
-    method: 'patch',
-    path: '/api/golf-clubs/:id',
-    body: { defaultCaddyFee: 1 },
-    notFound: 'GOLF_CLUB_NOT_FOUND',
-  },
-  {
-    method: 'delete',
-    path: '/api/golf-clubs/:id',
-    body: undefined,
-    notFound: 'GOLF_CLUB_NOT_FOUND',
-  },
-] as const;
+// 격리 표(T-E02·03·07)는 골프장·라운드를 함께 다루므로 isolation.e2e-spec.ts로 옮겼다
 
 describe.skipIf(!url)('골프장 E2E (실제 PostgreSQL)', () => {
   let t: TestApp;
@@ -366,45 +349,5 @@ describe.skipIf(!url)('골프장 E2E (실제 PostgreSQL)', () => {
       await asA().delete(`/api/golf-clubs/${deleted}`);
       expect((await asA().delete(`/api/golf-clubs/${deleted}`)).status).toBe(404);
     });
-  });
-
-  describe('격리 (NFR-003)', () => {
-    it('T-E07 경로에 :id가 있는 라우트는 모두 격리 표에 있다', () => {
-      const idRoutes = listRoutes(t)
-        .filter((r) => r.path.includes('/:'))
-        .map((r) => `${r.method} ${r.path}`)
-        .sort();
-      expect(idRoutes).toEqual(ISOLATION_ROUTES.map((r) => `${r.method} ${r.path}`).sort());
-    });
-
-    it.each(ISOLATION_ROUTES)(
-      'T-E02·T-E03 AC-N003-1 B가 A의 ID로 $method $path → 404, 없는 ID와 응답이 같고 A 데이터는 그대로',
-      async (route) => {
-        const aClub = await create(asA, {
-          name: '가나 CC',
-          defaultCaddyFee: 150000,
-          isDefault: true,
-        });
-        await insertRound(a.userId, aClub);
-        const before = await clubRow(aClub);
-
-        const call = (id: number) => {
-          const req = asB()[route.method](route.path.replace(':id', String(id)));
-          return route.body ? req.send(route.body) : req;
-        };
-        const others = await call(aClub);
-        const missing = await call(999999);
-        expect(others.status).toBe(404);
-        expectApiError(others, route.notFound);
-        const strip = (body: { error: Record<string, unknown> }) => ({
-          ...body,
-          error: { ...body.error, requestId: undefined },
-        });
-        expect(strip(others.body)).toEqual(strip(missing.body));
-        expect(Object.keys(others.headers).sort()).toEqual(Object.keys(missing.headers).sort());
-
-        expect(await clubRow(aClub)).toEqual(before);
-      },
-    );
   });
 });
