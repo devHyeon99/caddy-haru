@@ -51,8 +51,9 @@ export function EditRoundPage() {
   }
   return (
     <RoundForm
-      // 같은 화면에서 다른 라운드로 옮겨 가면 폼을 새로 연다
-      key={round.data.id}
+      // 다른 라운드로 옮겨 가거나 저장으로 D2가 바뀌면 폼을 새로 연다 — 저장 뒤 같은 라운드로 바로
+      // 돌아와도 떠나는 중(빈 화면)인 이전 폼을 재사용하지 않게 (NewRoundPage 주석 참고)
+      key={`${round.data.id}:${round.data.updatedAt}`}
       initial={formValuesFromRound(round.data)}
       clubs={clubs.data}
       original={round.data}
