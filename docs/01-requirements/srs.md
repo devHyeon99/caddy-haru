@@ -183,14 +183,14 @@
 
 | 요구사항 | 설계 문서 | 구현 위치 | 테스트 | 상태 |
 |---|---|---|---|---|
-| FR-001 | ui-design SCR-02 · api-spec D3 · data-model §3.4 | `apps/api/src/rounds/` (D3) · `apps/web/src/features/rounds/` (SCR-02) | T-E13·14·16 · T-U10·11 · T-D03 · T-W03·06·07 | API 운영 배포 · SCR-02 구현 (수정·삭제 화면은 다음 작업) |
-| FR-002 | ui-design SCR-02 · api-spec D3·D4 · data-model §3.4 | `apps/api/src/rounds/` (`overFee`) · SCR-02 오버피 | T-E13 · T-U10 · T-D03 · T-W03·06 | API 운영 배포 · SCR-02 구현 |
+| FR-001 | ui-design SCR-02 · api-spec D3 · data-model §3.4 | `apps/api/src/rounds/` (D3) · `apps/web/src/features/rounds/` (SCR-02) | T-E13·14·16 · T-U10·11 · T-D03 · T-W03·06·07 | API·SCR-02 운영 확인 (수정·삭제 화면은 다음 작업) |
+| FR-002 | ui-design SCR-02 · api-spec D3·D4 · data-model §3.4 | `apps/api/src/rounds/` (`overFee`) · SCR-02 오버피 | T-E13 · T-U10 · T-D03 · T-W03·06 | API·SCR-02 운영 확인 |
 | FR-003 | ui-design SCR-02e·DLG-01 · api-spec D2·D4·D5 | `apps/api/src/rounds/` (D2·D4·D5) | T-E02·03·07·16 · T-D03 | API 구현·운영 배포 (화면은 다음 작업) |
-| FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | `apps/api/src/golf-clubs/` (API) · `apps/web/src/features/golf-clubs/` (화면) | T-I06~08 · T-E17 · T-E02·03·07 · T-W11 | 구현·운영 확인 (숨김은 라운드 구현 뒤 운영 재확인) |
-| FR-005 | ui-design §3.2·SCR-02 · api-spec D1·D3(409) · data-model §3.4 유니크 | `apps/api/src/rounds/` (D1 정렬, 409) · SCR-02 부 자동 선택·사용 중 표시 | T-E16 · T-I01·02 · T-D03 · T-W07 | API 운영 배포 · SCR-02 구현 |
+| FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | `apps/api/src/golf-clubs/` (API) · `apps/web/src/features/golf-clubs/` (화면) | T-I06~08 · T-E17 · T-E02·03·07 · T-W11 | 구현·운영 확인 완료 (2026-11-30 숨김 경로 포함) |
+| FR-005 | ui-design §3.2·SCR-02 · api-spec D1·D3(409) · data-model §3.4 유니크 | `apps/api/src/rounds/` (D1 정렬, 409) · SCR-02 부 자동 선택·사용 중 표시 | T-E16 · T-I01·02 · T-D03 · T-W07 | API·SCR-02 운영 확인 |
 | FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | `apps/api/src/golf-clubs/` (C1·C2·C3) · `GolfClubFormPage.tsx` (기본 캐디피 입력) | T-E13·17 · T-W07·11 | API·골프장 화면·SCR-02 자동 채움 구현 |
 | FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) · SCR-05f 안내 문구·바뀐 필드만 C3 · D3·D4가 금액을 받아 저장 | T-E18(D1까지) · T-W11 | API·화면 구현 (E1은 통계 때) |
-| FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | `apps/api/src/rounds/rounds.rules.ts` · shared `defaultNineExtFee` | T-E15 · T-U01·10 · T-I03 · T-D03 · T-W07 | API 운영 배포 · SCR-02 구현 (수정 화면·E1은 다음 작업) |
+| FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | `apps/api/src/rounds/rounds.rules.ts` · shared `defaultNineExtFee` | T-E15 · T-U01·10 · T-I03 · T-D03 · T-W07 | API·SCR-02 운영 확인 (수정 화면·E1은 다음 작업) |
 | FR-010 | ui-design SCR-03·03d · api-spec E1·D1 | | | 설계 확정 |
 | FR-011 | ui-design SCR-04·01 · api-spec E1 · data-model §5 | | | 설계 확정 |
 | FR-040 | ui-design SCR-06·00 · api-spec B1~B4 · architecture §4 · ADR-0004 | `apps/api/src/auth/` · `apps/web/src/` 로그인·깨우기·가드 | T-E08·09·21~25 · T-W04·05·08·09 · T-D05·08 | 구현·운영 확인 완료 |
@@ -214,3 +214,4 @@
 - 2026-11-29 §6에 라운드 API(FR-001·002·003·005·007·008) 구현 위치·테스트 기입. 요구사항·인수 조건 변경 없음
 - 2026-11-29 §6 FR-001·002·003·005·008 상태 "API 구현·운영 배포"(PR #15, 운영 `version` `81c1299`). 요구사항·인수 조건 변경 없음
 - 2026-11-30 §6에 라운드 추가 화면(SCR-02) 구현 위치·테스트 기입(FR-001·002·005·006·008). 요구사항·인수 조건 변경 없음
+- 2026-11-30 §6 상태 갱신: FR-001·002·005·008 "API·SCR-02 운영 확인", FR-004 "운영 확인 완료(숨김 포함)"(PR #17, 사용자 실기기). 요구사항·인수 조건 변경 없음

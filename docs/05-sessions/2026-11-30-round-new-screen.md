@@ -35,10 +35,16 @@ SCR-02 라운드 추가 화면을 ui-design §4.5대로 만들고, Playwright를
 
 ## 다음 세션에 넘길 것
 - ~~로컬 실제 API·DB로 SCR-02 저장 확인~~ (완료, 아래 "로컬 확인")
-- 병합 뒤 운영 실기기: 라운드 저장, iOS 키패드 위 [저장](T-M01), 골프장 숨김 경로 재확인
+- ~~병합 뒤 운영 실기기: 라운드 저장, iOS 키패드 위 [저장](T-M01), 골프장 숨김 경로 재확인~~ (완료, 아래)
 - SCR-02e 라운드 수정 + DLG-01 삭제 (FR-003)
 
 ## 로컬 확인 (사용자, 2026-11-30)
 - 테스트 세션을 DB에 직접 넣는 방식은 권한 확인에서 막혀 쓰지 않았고, 사용자가 로컬에서 직접 로그인해 저장했다
 - 라싸CC로 2026-11-30 1부 저장 → 토스트 [같은 날 하나 더] → 2부가 자동 선택된 채 저장 (AC-001-1, AC-005-2, UC-01 3c)
 - DB(`docker exec -it caddy-db-1 psql -U caddy_haru -d caddy_haru`) `rounds` 2건: 캐디피 160,000·오버피 0·`nine_ext_count` 0·`nine_ext_fee` 0 (AC-002-1, AC-008-8). `played_on`은 한국 날짜 11-30(`created_at` 14:10 UTC = 23:10 KST)
+
+## 병합 뒤 운영 확인 (2026-11-30)
+- PR #17 병합(`add0341`) → CI(Playwright 단계 포함)·Deploy API 성공. Workers Builds가 main을 배포
+- 웹: 운영 `index.html`이 `index-C8XlvrDa.js`(로컬 main 빌드와 같은 해시, "같은 날 하나 더" 문구 포함)를 줌, `/rounds/new` 200
+- API: 처음 확인 때 `version` `0c7e8bf`(배포 훅을 보낸 지 약 1분, Render 빌드 중) → 14:28:34 UTC **`add0341`**. Worker 경유 `/api/health` 200·`/api/rounds` 401. (처음 Worker 경유 `/api/health`는 Render가 잠들어 있어 502 — Render 주소로 직접 깨운 뒤 정상)
+- 사용자 실기기: 라운드 저장 성공, iOS Safari 숫자 키패드 위 상단 [저장] 보임(T-M01), 라운드가 있는 골프장 삭제 → 숨김(T-W11, FR-004 운영 확인 끝)
