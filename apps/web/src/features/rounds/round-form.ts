@@ -12,12 +12,13 @@ import {
   type GolfClub,
   type Round,
   type RoundSlot,
+  type UpdateRoundRequest,
 } from '@caddy-haru/shared';
 import { ApiRequestError } from '../../shared/api/errors';
 import { formatAmount } from '../../shared/lib/money';
 
 /**
- * SCR-02 라운드 추가 폼 — ui-design §4.5 "폼 동작 규칙", api-spec §8 "검증 규칙 (D3)"
+ * SCR-02 라운드 추가·SCR-02e 수정 폼 — ui-design §4.5 "폼 동작 규칙"·§4.6, api-spec §8 "검증 규칙 (D3·D4)"
  * 서버와 같은 규칙으로 화면에서 먼저 검사한다. 서버 400·404·409·422가 오면 같은 칸에 서버 문구를 보인다(ui-design §1.3).
  * 금액은 숫자만 남긴 문자열로 들고 있다(`normalizeAmountInput`). 빈 문자열 = 입력 안 함.
  */
@@ -63,9 +64,12 @@ export const NINE_EXT_COUNTS: NineExtCount[] = [0, 1, 2];
 
 // ── 부 (FR-005) ──
 
-/** 그날 이미 기록된 부 */
-export function usedSlots(roundsOfDay: readonly Round[]): Set<RoundSlot> {
-  return new Set(roundsOfDay.map((r) => r.slot));
+/**
+ * 그날 이미 기록된 부. 수정 화면은 `exceptId`(지금 고치는 라운드)를 빼서
+ * 이 라운드의 부는 고를 수 있고 다른 기록이 있는 부만 막는다 (ui-design §4.6)
+ */
+export function usedSlots(roundsOfDay: readonly Round[], exceptId?: number): Set<RoundSlot> {
+  return new Set(roundsOfDay.filter((r) => r.id !== exceptId).map((r) => r.slot));
 }
 
 /** 그날 비어 있는 가장 빠른 부. 모두 차 있으면 null (AC-005-1·2·4, ui-design §3.2) */
@@ -97,6 +101,28 @@ export function initialRoundValues(
     nineExtFee: '',
     nineExtFeeManual: false,
   };
+}
+
+/**
+ * SCR-02e 처음 값 = D2 값 그대로 (ui-design §4.6). 캐디피를 골프장 기본값으로 바꾸지 않는다 (FR-007, AC-007-1).
+ * 나인추가 금액이 ⌊캐디피÷2⌋×횟수와 다르면 "직접 입력함" 상태로 연다 (data-model §3.4, AC-008-5).
+ */
+export function formValuesFromRound(round: Round): RoundFormValues {
+  const count = toNineExtCount(round.nineExtCount);
+  return {
+    playedOn: round.playedOn,
+    slot: round.slot,
+    golfClubId: round.golfClub.id,
+    caddyFee: String(round.caddyFee),
+    overFee: String(round.overFee),
+    nineExtCount: count,
+    nineExtFee: count === 0 ? '' : String(round.nineExtFee),
+    nineExtFeeManual: count >= 1 && round.nineExtFee !== defaultNineExtFee(round.caddyFee, count),
+  };
+}
+
+function toNineExtCount(n: number): NineExtCount {
+  return n === 1 || n === 2 ? n : 0;
 }
 
 // ── 값 바꾸기 (ui-design §4.5 "폼 동작 규칙") ──
@@ -231,6 +257,37 @@ export function toCreateRequest(values: RoundFormValues): CreateRoundRequest {
   };
 }
 
+/**
+ * SCR-02e 저장 → D4 본문: **바뀐 필드만** (ui-design §4.6, AC-003-1). 바뀐 것이 없으면 null(빈 PATCH는 400).
+ * 나인추가 금액은 결과 횟수 ≥ 1이고 금액·캐디피·횟수 중 하나라도 바뀌었으면 늘 보낸다 —
+ * 생략하면 서버가 기본 금액으로 다시 계산하므로, 직접 입력한 금액이 그대로 저장되게 (api-spec §8 "`nineExtFee` 생략 시 서버 규칙").
+ * 결과 횟수 0이면 금액은 보내지 않는다(서버가 0으로 저장, AC-008-8).
+ * 골프장을 바꾸지 않았으면 `golfClubId`를 보내지 않으므로 숨긴 골프장 라운드도 고칠 수 있다 (api-spec D4, AC-004-4).
+ */
+export function toUpdateRequest(
+  original: Round,
+  values: RoundFormValues,
+): UpdateRoundRequest | null {
+  const next = toCreateRequest(values);
+  const body: UpdateRoundRequest = {};
+  if (next.playedOn !== original.playedOn) body.playedOn = next.playedOn;
+  if (next.slot !== original.slot) body.slot = next.slot;
+  if (next.golfClubId !== original.golfClub.id) body.golfClubId = next.golfClubId;
+  if (next.caddyFee !== original.caddyFee) body.caddyFee = next.caddyFee;
+  if (next.overFee !== original.overFee) body.overFee = next.overFee;
+  const count = next.nineExtCount ?? 0;
+  if (count !== original.nineExtCount) body.nineExtCount = count;
+  if (
+    count >= 1 &&
+    (next.nineExtFee !== original.nineExtFee ||
+      body.caddyFee !== undefined ||
+      body.nineExtCount !== undefined)
+  ) {
+    body.nineExtFee = next.nineExtFee;
+  }
+  return Object.keys(body).length === 0 ? null : body;
+}
+
 /** 사용자가 바꾼 것이 있나 — 뒤로 가기 확인 창 ("입력한 내용을 버릴까요?") */
 export function isDirty(initial: RoundFormValues, values: RoundFormValues): boolean {
   return (Object.keys(initial) as (keyof RoundFormValues)[]).some(
@@ -247,6 +304,8 @@ export interface SaveErrorView {
   refetchGolfClubs: boolean;
   /** 409 → 그날 D1 다시 불러와 사용 중인 부 표시 갱신 (AC-005-3) */
   refetchRoundsOfDay: boolean;
+  /** 404 ROUND_NOT_FOUND — 수정 중인 라운드가 없음(다른 기기에서 삭제 등) → "라운드를 찾을 수 없어요" (ui-design §1.3) */
+  roundNotFound: boolean;
 }
 
 const SAVE_FAILED = '저장하지 못했어요. 다시 저장해 주세요.';
@@ -262,6 +321,7 @@ export function toSaveErrorView(error: unknown): SaveErrorView {
     banner: null,
     refetchGolfClubs: false,
     refetchRoundsOfDay: false,
+    roundNotFound: false,
   };
   if (!(error instanceof ApiRequestError)) {
     view.banner = { message: SAVE_FAILED };
@@ -298,6 +358,9 @@ export function toSaveErrorView(error: unknown): SaveErrorView {
     case 'NINE_EXT_FEE_WITHOUT_COUNT':
       view.fields.nineExtFee = detail.message;
       return view;
+    case 'ROUND_NOT_FOUND':
+      view.roundNotFound = true;
+      return view;
     case 'GOLF_CLUB_NOT_FOUND':
     case 'GOLF_CLUB_HIDDEN':
       view.fields.golfClubId = detail.message;
@@ -311,4 +374,27 @@ export function toSaveErrorView(error: unknown): SaveErrorView {
       view.banner = { message: SAVE_FAILED, requestId: detail?.requestId ?? null };
       return view;
   }
+}
+
+/** 주소 `:id` → 라운드 ID. 양의 정수(PostgreSQL integer 범위)가 아니면 null (api-spec §3 `ParseIdPipe`와 같은 규칙) */
+export function parseRoundId(raw: string | undefined): number | null {
+  if (!raw || !/^[1-9]\d{0,9}$/.test(raw)) return null;
+  const id = Number(raw);
+  return id <= 2_147_483_647 ? id : null;
+}
+
+// ── DLG-01 삭제 (ui-design §4.7) ──
+
+export type DeleteErrorView = { notFound: true } | { notFound: false; banner: FormBanner | null };
+
+/** D5 실패 → 창 안 배너(창은 열린 채). 404는 창을 닫고 "라운드를 찾을 수 없어요" */
+export function toDeleteErrorView(error: unknown): DeleteErrorView {
+  const failed = '삭제하지 못했어요. 다시 시도해 주세요.';
+  if (!(error instanceof ApiRequestError)) return { notFound: false, banner: { message: failed } };
+  if (error.kind === 'cancelled') return { notFound: false, banner: null };
+  if (error.code === 'ROUND_NOT_FOUND') return { notFound: true };
+  if (error.code === 'FORBIDDEN_ORIGIN' || error.code === 'FORBIDDEN_PROXY') {
+    return { notFound: false, banner: { message: FORBIDDEN, requestId: error.requestId } };
+  }
+  return { notFound: false, banner: { message: failed, requestId: error.requestId } };
 }

@@ -161,3 +161,30 @@ export const incomeValue = style({
   whiteSpace: 'nowrap',
   fontVariantNumeric: 'tabular-nums',
 });
+
+/** SCR-02e [라운드 삭제]는 [저장]과 24px 떨어뜨린다 (ui-design §4.6, SCR-05f와 같음) */
+export const deleteArea = style({ marginTop: vars.space.lg });
+
+/** DLG-01 안 라운드 요약 — "12월 3일 1부 · 가나 CC" / "260,000원" */
+export const dialogSummary = style({
+  margin: 0,
+  fontWeight: 600,
+  color: vars.color.text,
+});
+
+/** "라운드를 찾을 수 없어요" 화면의 [홈으로] 52px */
+export const homeLink = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  height: '52px',
+  marginTop: vars.space.md,
+  borderRadius: vars.radius.md,
+  border: `1px solid ${vars.color.border}`,
+  color: vars.color.text,
+  fontWeight: 600,
+  textDecoration: 'none',
+  selectors: {
+    '&:focus-visible': { outline: `3px solid ${vars.color.primary}`, outlineOffset: '2px' },
+  },
+});
