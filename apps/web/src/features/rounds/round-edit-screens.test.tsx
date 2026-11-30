@@ -2,7 +2,7 @@ import type { GolfClub, Round, RoundSlot, UpdateRoundRequest } from '@caddy-haru
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetWakeForTest } from '../../shared/api/server-wake';
-import { todayInSeoul } from '../../shared/lib/date';
+import { formatDateLabel } from '../../shared/lib/date';
 import { apiError, healthOk, installFakeApi, json, type FakeRequest } from '../../test/fake-api';
 import { renderApp } from '../../test/render-app';
 
@@ -57,7 +57,10 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
     const id = Number(url.pathname.split('/')[3]);
     if (req.method === 'GET' && url.pathname === '/api/rounds') {
       const date = url.searchParams.get('date');
-      return json(200, { items: rounds.filter((r) => r.playedOn === date) });
+      const month = url.searchParams.get('month');
+      return json(200, {
+        items: rounds.filter((r) => (month ? r.playedOn.startsWith(month) : r.playedOn === date)),
+      });
     }
     if (failNext && req.method !== 'GET') {
       const res = failNext;
@@ -97,6 +100,52 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
     return json(200, updated);
   }
 
+  /** E1 — 달력(홈) 칸에 필요한 `days`만 계산 (집계 자체는 API E2E T-E19) */
+  function monthlyStats(req: FakeRequest): Response {
+    const month = new URL(req.path, 'http://x').searchParams.get('month')!;
+    const mine = rounds.filter((r) => r.playedOn.startsWith(month));
+    const dates = [...new Set(mine.map((r) => r.playedOn))].sort();
+    const days = dates.map((date) => {
+      const day = mine.filter((r) => r.playedOn === date);
+      return {
+        date,
+        roundCount: day.length,
+        roundHalfUnits: day.reduce((a, r) => a + r.roundHalfUnits, 0),
+        incomeTotal: day.reduce((a, r) => a + r.income, 0),
+      };
+    });
+    const incomeTotal = mine.reduce((a, r) => a + r.income, 0);
+    const roundHalfUnits = mine.reduce((a, r) => a + r.roundHalfUnits, 0);
+    return json(200, {
+      month,
+      summary: {
+        incomeTotal,
+        caddyFeeTotal: 0,
+        nineExtFeeTotal: 0,
+        overFeeTotal: 0,
+        roundCount: mine.length,
+        roundHalfUnits,
+        nineExtCountTotal: 0,
+        averageIncomePerRound: null,
+      },
+      days,
+    });
+  }
+
+  /** 달력(홈)에서 그날 칸 → 시트 → 행으로 수정 화면에 들어간다 (ui-design §4.4·§4.8) */
+  const openFromCalendar = async (date: string) => {
+    const app = renderApp([`/?month=${date.slice(0, 7)}`]);
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: (n) => n.startsWith(`${formatDateLabel(date)},`) && !n.endsWith('기록 없음'),
+      }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: formatDateLabel(date) });
+    fireEvent.click(within(sheet).getByRole('link', { name: /1부\s*가나 CC/ }));
+    await screen.findByRole('radio', { name: /1부/ });
+    return app;
+  };
+
   beforeEach(() => {
     resetWakeForTest();
     clubs = [makeClub(12, '가나 CC', 160000, true), makeClub(15, '다라 GC', 150000)];
@@ -108,6 +157,7 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
       if (req.path === '/api/golf-clubs' && req.method === 'GET')
         return json(200, { items: clubs });
       if (req.path.startsWith('/api/rounds')) return handleRounds(req);
+      if (req.path.startsWith('/api/stats/monthly')) return monthlyStats(req);
       return apiError(404, 'NOT_FOUND');
     });
   });
@@ -171,10 +221,10 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
       expect(screen.queryByRole('option', { name: '마바 CC (숨김)' })).toBeNull();
     });
 
-    it('AC-N003-1 없거나 남의 라운드(D2 404) → "라운드를 찾을 수 없어요" + [홈으로]', async () => {
+    it('AC-N003-1 없거나 남의 라운드(D2 404) → "라운드를 찾을 수 없어요" + [달력으로]', async () => {
       renderApp(['/', '/rounds/999']);
       expect(await screen.findByRole('heading', { name: '라운드를 찾을 수 없어요' })).toBeTruthy();
-      expect(screen.getByRole('link', { name: '홈으로' })).toBeTruthy();
+      expect(screen.getByRole('link', { name: '달력으로' }).getAttribute('href')).toBe('/');
     });
 
     it('잘못된 :id는 요청 없이 "찾을 수 없어요"', async () => {
@@ -185,12 +235,8 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
   });
 
   describe('저장 (D4)', () => {
-    it('AC-003-1 캐디피를 바꿔 저장 → 바뀐 필드만 D4, 이전 화면 + 토스트 "수정했어요", 홈 오늘 기록 갱신', async () => {
-      rounds = [makeRound({ playedOn: todayInSeoul() })];
-      const { router } = renderApp(['/']);
-      // 홈 오늘 기록 행 → SCR-02e (ui-design §4.4)
-      fireEvent.click(await screen.findByRole('link', { name: /1부\s*가나 CC\s*260,000원/ }));
-      await screen.findByRole('radio', { name: /1부/ });
+    it('AC-003-1 캐디피를 바꿔 저장 → 바뀐 필드만 D4, 이전 화면(달력 시트) + 토스트 "수정했어요", 시트 금액 갱신', async () => {
+      const { router } = await openFromCalendar(DAY);
       fireEvent.change(amount(/^캐디피/), { target: { value: '150000' } });
       fireEvent.click(screen.getAllByRole('button', { name: '저장' })[0]!); // 상단 [저장]
       await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -198,6 +244,7 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
         ['/api/rounds/301', { caddyFee: 150000, nineExtFee: 75000 }],
       ]);
       expect(screen.getByRole('status').textContent).toContain('수정했어요');
+      expect(router.state.location.search).toBe(`?month=2026-12&date=${DAY}`);
       // 245,000 = 150,000 + 75,000 + 20,000
       expect(await screen.findByRole('link', { name: /1부\s*가나 CC\s*245,000원/ })).toBeTruthy();
     });
@@ -304,11 +351,8 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
       expect(screen.queryByRole('dialog', { name: '입력한 내용을 버릴까요?' })).toBeNull();
     });
 
-    it('AC-003-3·4 [삭제] → D5 한 번, 이전 화면 + 토스트 "삭제했어요", 홈 오늘 기록에서 빠짐', async () => {
-      rounds = [makeRound({ playedOn: todayInSeoul() })];
-      const { router } = renderApp(['/']);
-      fireEvent.click(await screen.findByRole('link', { name: /1부\s*가나 CC/ }));
-      await screen.findByRole('radio', { name: /1부/ });
+    it('AC-003-3·4 [삭제] → D5 한 번, 이전 화면(달력 시트) + 토스트 "삭제했어요", 시트·칸에서 빠짐', async () => {
+      const { router } = await openFromCalendar(DAY);
       const dialog = await openDeleteDialog();
       fireEvent.click(within(dialog).getByRole('button', { name: '삭제' }));
       await waitFor(() => expect(router.state.location.pathname).toBe('/'));
@@ -316,9 +360,12 @@ describe('라운드 수정 화면 (SCR-02e)·삭제 확인 창 (DLG-01)', () => 
       // 지운 라운드를 다시 불러오지 않는다 (D2는 처음 한 번만)
       expect(api.paths().filter((p) => p === 'GET /api/rounds/301')).toHaveLength(1);
       expect(screen.getByRole('status').textContent).toContain('삭제했어요');
-      expect(await screen.findByText('오늘 기록이 없어요')).toBeTruthy();
-      // 대화상자 기록 항목까지 되돌아가 홈이 맨 앞 (뒤로 가기로 삭제한 화면에 돌아가지 않게)
-      expect(router.state.location.state).toBeNull();
+      expect(await screen.findByText('기록이 없어요')).toBeTruthy(); // 시트가 열려 있어 달력 칸은 가려짐(aria-hidden)
+      // 대화상자 기록 항목까지 되돌아가 시트가 맨 앞 (뒤로 가기로 삭제한 화면에 돌아가지 않게)
+      expect(router.state.location.search).toBe(`?month=2026-12&date=${DAY}`);
+      expect(
+        (router.state.location.state as { deleteDialog?: boolean } | null)?.deleteDialog,
+      ).toBeFalsy();
     });
 
     it('500 → 창 안 배너 + 오류 번호, 창은 열린 채, 다시 [삭제] 가능', async () => {

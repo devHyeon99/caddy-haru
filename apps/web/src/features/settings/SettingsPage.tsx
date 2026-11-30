@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router';
 import { getServerVersion } from '../../shared/api/server-wake';
 import * as button from '../../shared/ui/button.css';
 import * as layout from '../../shared/ui/layout.css';
+import { TabBar } from '../../shared/ui/TabBar';
+import * as tabBar from '../../shared/ui/tab-bar.css';
 import { logout } from '../auth/session';
 import { GolfClubList } from '../golf-clubs/GolfClubList';
 import * as s from './settings.css';
@@ -24,7 +26,7 @@ export function SettingsPage() {
   };
 
   return (
-    <main className={layout.page}>
+    <main className={`${layout.page} ${tabBar.pageWithTabBar}`}>
       <h1 className={layout.title}>설정</h1>
 
       <GolfClubList />
@@ -47,6 +49,7 @@ export function SettingsPage() {
       </section>
 
       {version && <p className={s.version}>버전 {version}</p>}
+      <TabBar />
     </main>
   );
 }

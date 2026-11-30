@@ -1,4 +1,4 @@
-import type { GolfClub, Round, RoundSlot } from '@caddy-haru/shared';
+import type { GolfClub, MonthlyStatsResponse, Round, RoundSlot } from '@caddy-haru/shared';
 import type { Page, Request } from '@playwright/test';
 
 // 화면 E2E용 가짜 API — api-spec의 응답 모양만 흉내 낸다(서버 규칙은 API E2E가 검증)
@@ -75,7 +75,16 @@ export async function installFakeApi(
         return route.fulfill(json(200, { items: state.clubs }));
       if (path === '/api/rounds' && req.method() === 'GET') {
         const date = url.searchParams.get('date');
-        return route.fulfill(json(200, { items: state.rounds.filter((r) => r.playedOn === date) }));
+        const month = url.searchParams.get('month');
+        const items = state.rounds
+          .filter((r) => (month ? r.playedOn.startsWith(month) : r.playedOn === date))
+          .sort((x, y) => x.playedOn.localeCompare(y.playedOn) || x.slot - y.slot);
+        return route.fulfill(json(200, { items }));
+      }
+      // E1 월 통계 (달력 SCR-03) — 화면 확인용 합계만
+      if (path === '/api/stats/monthly') {
+        const month = url.searchParams.get('month')!;
+        return route.fulfill(json(200, monthlyStats(month, state.rounds)));
       }
       if (path === '/api/rounds' && req.method() === 'POST') {
         const body = req.postDataJSON() as {
@@ -145,4 +154,33 @@ export async function installFakeApi(
     },
   );
   return state;
+}
+
+function monthlyStats(month: string, all: Round[]): MonthlyStatsResponse {
+  const rounds = all.filter((r) => r.playedOn.startsWith(month));
+  const sum = (f: (r: Round) => number, list = rounds) => list.reduce((a, r) => a + f(r), 0);
+  const income = sum((r) => r.income);
+  const half = sum((r) => r.roundHalfUnits);
+  return {
+    month,
+    summary: {
+      incomeTotal: income,
+      caddyFeeTotal: sum((r) => r.caddyFee),
+      nineExtFeeTotal: sum((r) => r.nineExtFee),
+      overFeeTotal: sum((r) => r.overFee),
+      roundCount: rounds.length,
+      roundHalfUnits: half,
+      nineExtCountTotal: sum((r) => r.nineExtCount),
+      averageIncomePerRound: half ? Math.round((income * 2) / half) : null,
+    },
+    days: [...new Set(rounds.map((r) => r.playedOn))].sort().map((date) => {
+      const day = rounds.filter((r) => r.playedOn === date);
+      return {
+        date,
+        roundCount: day.length,
+        roundHalfUnits: sum((r) => r.roundHalfUnits, day),
+        incomeTotal: sum((r) => r.income, day),
+      };
+    }),
+  };
 }

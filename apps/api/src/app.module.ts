@@ -11,9 +11,18 @@ import { GolfClubsModule } from './golf-clubs/golf-clubs.module.js';
 import { createValidationPipe } from './common/validation/validation.pipe.js';
 import { HealthModule } from './health/health.module.js';
 import { RoundsModule } from './rounds/rounds.module.js';
+import { StatsModule } from './stats/stats.module.js';
 
 @Module({
-  imports: [ConfigModule, DatabaseModule, HealthModule, AuthModule, GolfClubsModule, RoundsModule],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    HealthModule,
+    AuthModule,
+    GolfClubsModule,
+    RoundsModule,
+    StatsModule,
+  ],
   providers: [
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
     { provide: APP_PIPE, useFactory: createValidationPipe },

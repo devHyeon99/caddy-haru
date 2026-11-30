@@ -7,7 +7,7 @@ import { expectMobileLayout } from './layout-checks';
 const DAY = '2026-12-03';
 
 test.describe('SCR-02 라운드 추가', () => {
-  test('T-W03 AC-N001-3 홈 → [라운드 추가] → [오버피] → 20000 → [저장] = 3탭 + 입력 1회로 D3 한 번', async ({
+  test('T-W03 AC-N001-3 달력(홈) → [＋ 라운드 추가] → [오버피] → 20000 → [저장] = 3탭 + 입력 1회로 D3 한 번', async ({
     page,
   }) => {
     const api = await installFakeApi(page);
@@ -44,7 +44,7 @@ test.describe('SCR-02 라운드 추가', () => {
 
     await page.goto('/');
     await expect(page.getByRole('link', { name: '＋ 라운드 추가' })).toBeVisible();
-    await expectMobileLayout(page, '홈');
+    await expectMobileLayout(page, '달력(홈)');
 
     await page.goto(`/rounds/new?date=${DAY}`);
     await expect(page.getByRole('radio', { name: '1부' })).toBeChecked();
