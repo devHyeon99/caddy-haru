@@ -7,6 +7,8 @@ export const queryKeys = {
   golfClubs: () => ['golfClubs'] as const,
   roundsByMonth: (month: string) => ['rounds', { month }] as const,
   roundsByDate: (date: string) => ['rounds', { date }] as const,
+  /** D2 라운드 1건 (SCR-02e). `rounds`로 시작해 골프장 변경 무효화에도 함께 걸린다 */
+  round: (id: number) => ['rounds', { id }] as const,
   monthlyStats: (month: string) => ['stats', 'monthly', { month }] as const,
 };
 

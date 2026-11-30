@@ -35,3 +35,20 @@ export const secondary = style([
     border: `1px solid ${vars.color.border}`,
   },
 ]);
+
+/** 빨간 채운 버튼 52px — DLG-01 [삭제] (ui-design §4.7) */
+export const danger = style([
+  base,
+  { height: '52px', background: vars.color.danger, color: '#ffffff' },
+]);
+
+/** 빨간 글씨 테두리 버튼 52px — SCR-02e [라운드 삭제] (ui-design §4.6) */
+export const dangerOutline = style([
+  base,
+  {
+    height: '52px',
+    background: vars.color.surface,
+    color: vars.color.danger,
+    border: `1px solid ${vars.color.danger}`,
+  },
+]);

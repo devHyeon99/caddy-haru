@@ -4,6 +4,7 @@ import { RequireAuth } from '../features/auth/RequireAuth';
 import { RootLayout } from '../features/auth/RootLayout';
 import { EditGolfClubPage, NewGolfClubPage } from '../features/golf-clubs/GolfClubFormPage';
 import { HomePage } from '../features/home/HomePage';
+import { EditRoundPage } from '../features/rounds/EditRoundPage';
 import { NewRoundPage } from '../features/rounds/NewRoundPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { NotFoundPage } from './NotFoundPage';
@@ -21,6 +22,8 @@ export const routes: RouteObject[] = [
           { path: '/', element: <HomePage /> },
           // SCR-02 라운드 추가 (FR-001·002·005·006·008, ui-design §2)
           { path: '/rounds/new', element: <NewRoundPage /> },
+          // SCR-02e 라운드 수정·DLG-01 삭제 (FR-003·005·008, ui-design §2)
+          { path: '/rounds/:id', element: <EditRoundPage /> },
           {
             path: '/stats',
             lazy: async () => {

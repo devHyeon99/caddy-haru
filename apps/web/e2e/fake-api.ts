@@ -11,6 +11,10 @@ export interface FakeState {
   /** 다음 D3에 돌려줄 오류 응답 */
   failNextPost: { status: number; body: unknown } | null;
   posts: unknown[];
+  /** D4 본문 (SCR-02e) */
+  patches: unknown[];
+  /** D5 주소 (DLG-01) */
+  deletes: string[];
 }
 
 export function makeClub(id: number, name: string, fee: number, isDefault = false): GolfClub {
@@ -52,6 +56,8 @@ export async function installFakeApi(
     rounds: [],
     failNextPost: null,
     posts: [],
+    patches: [],
+    deletes: [],
     ...init,
   };
   let nextId = 300;
@@ -105,6 +111,33 @@ export async function installFakeApi(
         };
         state.rounds.push(saved);
         return route.fulfill(json(201, saved));
+      }
+      // D2·D4·D5 /api/rounds/:id (SCR-02e·DLG-01) — 화면 확인용으로 합치기만
+      const idMatch = /^\/api\/rounds\/(\d+)$/.exec(path);
+      if (idMatch) {
+        const id = Number(idMatch[1]);
+        const found = state.rounds.find((r) => r.id === id);
+        if (!found) {
+          return route.fulfill(
+            json(404, {
+              error: { code: 'ROUND_NOT_FOUND', message: '없음', requestId: 'e2e' },
+            }),
+          );
+        }
+        if (req.method() === 'GET') return route.fulfill(json(200, found));
+        if (req.method() === 'DELETE') {
+          state.deletes.push(path);
+          state.rounds = state.rounds.filter((r) => r.id !== id);
+          return route.fulfill({ status: 204 });
+        }
+        if (req.method() === 'PATCH') {
+          const body = req.postDataJSON() as Partial<Round>;
+          state.patches.push(body);
+          const merged: Round = { ...found, ...body };
+          merged.income = merged.caddyFee + merged.nineExtFee + merged.overFee;
+          state.rounds = state.rounds.map((r) => (r.id === id ? merged : r));
+          return route.fulfill(json(200, merged));
+        }
       }
       return route.fulfill(
         json(404, { error: { code: 'NOT_FOUND', message: '없음', requestId: 'e2e' } }),
