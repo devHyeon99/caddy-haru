@@ -1,0 +1,37 @@
+# 세션 로그: 라운드 수정 SCR-02e · 삭제 확인 창 DLG-01 (FR-003)
+
+> 날짜: 2026-12-01 · 단계: Phase 3
+
+## 목표
+ui-design §4.6·§4.7대로 라운드 수정 화면(SCR-02e)과 삭제 확인 창(DLG-01)을 만든다. API(D2·D4·D5)는 PR #15에서 이미 배포됨.
+
+## 한 일
+- `apps/web/src/features/rounds/`
+  - `RoundForm.tsx`: SCR-02 폼을 떼어 추가·수정이 같이 씀. 수정은 `original`(D2)을 받아 부 자동 선택 안 함, 그날 D1에서 이 라운드를 빼고 사용 중 표시, 숨긴 골프장 "(숨김)" 옵션, D4, [라운드 삭제] → DLG-01(기록 항목 하나), "버릴까요?"는 주소가 바뀌는 이동에만
+  - `EditRoundPage.tsx`: `/rounds/:id` — D2·C1, 404·잘못된 `:id` → "라운드를 찾을 수 없어요" + [홈으로]
+  - `DeleteRoundDialog.tsx`: DLG-01(Radix Dialog, 처음 포커스 [취소], 요청 중 닫기 막음, 500 배너·404)
+  - `round-form.ts`: `formValuesFromRound`(직접 입력 판단), `toUpdateRequest`(바뀐 필드만, 나인추가 금액 규칙), `usedSlots(…, exceptId)`, `parseRoundId`, `toDeleteErrorView`, `ROUND_NOT_FOUND` 처리
+  - `api.ts`: `useRound`(D2)·`updateRound`(D4)·`deleteRound`(D5), `applyUpdatedRound`(옛 날짜·새 날짜 캐시), `applyDeletedRound`(그날 D1에서 바로 빼기)
+  - `NewRoundPage.tsx`는 `RoundForm`을 쓰는 얇은 화면으로
+- `query-keys.ts`에 `round(id)` = `['rounds', { id }]`(골프장 변경 무효화에 함께 걸림), `paths.ts`에 `roundPath`
+- `button.css.ts`에 `danger`(DLG-01 [삭제])·`dangerOutline`([라운드 삭제])
+- 임시 홈에 오늘 기록 목록 → SCR-02e (달력 전까지 유일한 진입 경로)
+- 1·2·3부가 모두 찬 날 안내를 부를 직접 골랐을 때도 보이게(전에는 저장만 꺼지고 문구가 없을 수 있었음)
+- 테스트: web 138 → 173개(`round-edit-form.test.ts` 16, `round-edit-screens.test.tsx` 19), Playwright 4 → 7개(`round-edit.spec.ts` 3). `e2e/fake-api.ts`에 D2·D4·D5 추가. `pnpm check` 통과
+- 초기 JS gzip 136,064바이트(약 133KiB, 기준 200KB 이하)
+- 로컬 E2E: 사용자가 띄운 Vite(5173)가 Vite 8 명령 잠금을 잡고 있어 Playwright 서버가 안 떴음 → 그 서버는 두고 5179에 `--bypass-lock`으로 따로 띄워 실행 후 종료
+
+## 변경된 문서/파일
+- `apps/web/src/features/rounds/*`, `apps/web/src/features/home/*`, `apps/web/src/shared/{api/query-keys.ts,ui/button.css.ts}`, `apps/web/src/app/routes.tsx`, `apps/web/e2e/{fake-api.ts,round-edit.spec.ts}`
+- `docs/02-design/ui-design.md` 변경 이력, `docs/04-test/test-plan.md`(T-W12 추가, T-W01·02·10), `docs/01-requirements/srs.md` §6, `docs/PROGRESS.md`
+
+## 결정 사항
+- (ui-design 변경 이력, 명확화) 나인추가 금액 전송 규칙, 바뀐 것 없으면 D4 안 보냄, "찾을 수 없어요"는 달력 전까지 [홈으로], 임시 홈 오늘 기록, 삭제 버튼 스타일·간격, DLG-01 실패 처리. 구조·동작 변경 없음 → ADR 없음
+
+## 새로 생긴 질문
+- 없음
+
+## 다음 세션에 넘길 것
+- PR 병합 → 운영 확인: `version`이 병합 커밋인지, 실기기에서 홈 오늘 기록 → 수정 저장 → 삭제
+- (참고) 로컬에서 `pnpm dev`가 켜져 있으면 `pnpm test:e2e`가 Vite 잠금으로 실패한다. 개발 서버를 끄거나 5179에 `--bypass-lock`으로 먼저 띄우면 재사용됨
+- 다음 작업: 달력 SCR-03·SCR-03d (FR-010)
