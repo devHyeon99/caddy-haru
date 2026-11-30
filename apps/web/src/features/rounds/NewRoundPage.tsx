@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router';
+import { Navigate, useLocation, useSearchParams } from 'react-router';
 import { parseDateParam, todayInSeoul } from '../../shared/lib/date';
 import * as button from '../../shared/ui/button.css';
 import * as f from '../../shared/ui/form.css';
@@ -16,6 +16,14 @@ export { HOME_PATH } from './RoundForm';
  * 홈이 C1·D1(오늘)을 미리 불러두므로 보통은 서버 요청 없이 바로 그린다(§1.4, AC-N001-3).
  */
 export function NewRoundPage() {
+  // 들어올 때마다(기록 항목마다) 새로 연다. 저장 뒤 홈으로 가는 화면 전환이 아직 그려지기 전에
+  // 토스트 [같은 날 하나 더]로 다시 들어오면 React가 두 전환을 한 번에 그려, 떠나는 중(빈 화면)인
+  // 이전 폼을 그대로 재사용할 수 있다 — 느린 기기·CI에서 실제로 빈 화면이 됐다
+  const location = useLocation();
+  return <NewRoundScreen key={location.key} />;
+}
+
+function NewRoundScreen() {
   const [params] = useSearchParams();
   const [initialDate] = useState(() => parseDateParam(params.get('date')) ?? todayInSeoul());
   const clubs = useGolfClubs();
