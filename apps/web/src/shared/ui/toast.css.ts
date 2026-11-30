@@ -1,7 +1,7 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from '../styles/theme.css';
 
-// 화면 하단 토스트 — ui-design §1.2. 탭 바가 생기면 그 위로 올린다(56px + 안전 영역)
+// 화면 하단 토스트 — ui-design §1.2. 탭 바가 있는 화면에서는 그 위로 올린다(56px + 안전 영역)
 export const region = style({
   position: 'fixed',
   left: 0,
@@ -12,6 +12,15 @@ export const region = style({
   padding: `0 ${vars.size.gutter}`,
   pointerEvents: 'none',
   zIndex: 200,
+  selectors: {
+    'body:has([data-tab-bar]) &': {
+      bottom: `calc(56px + ${vars.space.md} + env(safe-area-inset-bottom))`,
+    },
+    // 달력(홈)의 떠 있는 [＋ 라운드 추가](52px) 위로
+    'body:has([data-add-round]) &': {
+      bottom: `calc(56px + 52px + ${vars.space.sm} + ${vars.space.md} + env(safe-area-inset-bottom))`,
+    },
+  },
 });
 
 export const toast = style({

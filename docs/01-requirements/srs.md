@@ -189,10 +189,10 @@
 | FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | `apps/api/src/golf-clubs/` (API) · `apps/web/src/features/golf-clubs/` (화면) | T-I06~08 · T-E17 · T-E02·03·07 · T-W11 | 구현·운영 확인 완료 (2026-11-30 숨김 경로 포함) |
 | FR-005 | ui-design §3.2·SCR-02 · api-spec D1·D3(409) · data-model §3.4 유니크 | `apps/api/src/rounds/` (D1 정렬, 409) · SCR-02 부 자동 선택·사용 중 표시 | T-E16 · T-I01·02 · T-D03 · T-W07 | API·SCR-02 운영 확인 |
 | FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | `apps/api/src/golf-clubs/` (C1·C2·C3) · `GolfClubFormPage.tsx` (기본 캐디피 입력) | T-E13·17 · T-W07·11 | API·골프장 화면·SCR-02 자동 채움 구현 |
-| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) · SCR-05f 안내 문구·바뀐 필드만 C3 · D3·D4가 금액을 받아 저장 | T-E18(D1까지) · T-W11 | API·화면 구현 (E1은 통계 때) |
-| FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | `apps/api/src/rounds/rounds.rules.ts` · shared `defaultNineExtFee` | T-E15 · T-U01·10 · T-I03 · T-D03 · T-W07 | API·SCR-02 운영 확인 · SCR-02e 구현 (E1은 다음 작업) |
-| FR-010 | ui-design SCR-03·03d · api-spec E1·D1 | | | 설계 확정 |
-| FR-011 | ui-design SCR-04·01 · api-spec E1 · data-model §5 | | | 설계 확정 |
+| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) · SCR-05f 안내 문구·바뀐 필드만 C3 · D3·D4가 금액을 받아 저장 | T-E18(D1·E1) · T-W11 | API·화면 구현 |
+| FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | `apps/api/src/rounds/rounds.rules.ts` · shared `defaultNineExtFee` | T-E15 · T-U01·10 · T-I03 · T-D03 · T-W07 | API·SCR-02 운영 확인 · SCR-02e 구현 · E1 나인추가 합계 구현 |
+| FR-010 | ui-design SCR-03·03d · api-spec E1·D1 | `apps/api/src/stats/` (E1) · `apps/web/src/features/calendar/` (`CalendarPage` = 홈 `/`·`DaySheet`) · `shared/ui/TabBar.tsx` | T-E19 · T-E06 · T-U06 · T-W13 · T-W01·02·10 | API·SCR-03(홈)·03d 구현 (운영 확인 전) |
+| FR-011 | ui-design SCR-04·SCR-03 월 합계 · api-spec E1 · data-model §5 | `apps/api/src/stats/` (E1 `summary`) · shared `averagePerRound` · 달력 월 합계 | T-E19 · T-U03 | E1 API·달력 월 합계 구현 (SCR-04 화면은 다음 작업) |
 | FR-040 | ui-design SCR-06·00 · api-spec B1~B4 · architecture §4 · ADR-0004 | `apps/api/src/auth/` · `apps/web/src/` 로그인·깨우기·가드 | T-E08·09·21~25 · T-W04·05·08·09 · T-D05·08 | 구현·운영 확인 완료 |
 
 ## 변경 이력
@@ -218,3 +218,5 @@
 - 2026-12-01 §6 FR-003에 라운드 수정·삭제 화면(SCR-02e·DLG-01) 구현 위치·테스트(T-W12) 기입, FR-008 수정 화면 반영. 요구사항·인수 조건 변경 없음
 - 2026-12-01 §6 FR-003 상태 "API·SCR-02e·DLG-01 운영 배포"(PR #19·#20, 운영 `version` `74496b8`). 요구사항·인수 조건 변경 없음
 - 2026-12-01 §6 FR-003 상태 "API·SCR-02e·DLG-01 운영 확인"(사용자 실기기: 수정 저장·삭제·뒤로 가기 취소). 요구사항·인수 조건 변경 없음
+- 2026-12-01 §6 FR-010에 달력·날짜 시트(SCR-03·03d)·E1 구현 위치·테스트(T-E19·T-W13) 기입, FR-011·007·008에 E1 반영. 요구사항·인수 조건 변경 없음
+- 2026-12-01 §6 FR-010·011: 달력이 홈(`/`)이 됨(ui-design 확정 후 변경, 사용자 결정), SCR-01 없앰. 요구사항·인수 조건 변경 없음

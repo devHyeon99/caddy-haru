@@ -172,7 +172,7 @@ export const dialogSummary = style({
   color: vars.color.text,
 });
 
-/** "라운드를 찾을 수 없어요" 화면의 [홈으로] 52px */
+/** "라운드를 찾을 수 없어요" 화면의 [달력으로] 52px */
 export const homeLink = style({
   display: 'flex',
   alignItems: 'center',

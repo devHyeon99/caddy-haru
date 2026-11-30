@@ -4,10 +4,11 @@ import { ApiRequestError } from '../../shared/api/errors';
 import * as button from '../../shared/ui/button.css';
 import * as f from '../../shared/ui/form.css';
 import * as layout from '../../shared/ui/layout.css';
+import { CALENDAR_PATH } from '../calendar/calendar';
 import { useGolfClubs } from '../golf-clubs/api';
 import { useRound } from './api';
 import { formValuesFromRound, parseRoundId } from './round-form';
-import { HOME_PATH, RoundForm } from './RoundForm';
+import { RoundForm } from './RoundForm';
 import * as s from './rounds.css';
 
 /**
@@ -71,14 +72,14 @@ function LoadingPage() {
   );
 }
 
-/** ui-design §1.3: [달력으로] — 달력(SCR-03)이 생기기 전까지는 홈으로 */
+/** ui-design §1.3: [달력으로] */
 function RoundNotFound() {
   return (
     <main className={layout.page}>
       <h1 className={layout.title}>라운드를 찾을 수 없어요</h1>
       <p className={layout.muted}>이미 삭제한 라운드일 수 있어요.</p>
-      <Link to={HOME_PATH} replace className={s.homeLink}>
-        홈으로
+      <Link to={CALENDAR_PATH} replace className={s.homeLink}>
+        달력으로
       </Link>
     </main>
   );

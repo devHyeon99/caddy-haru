@@ -1,6 +1,6 @@
 # API 명세
 
-> 상태: **확정** · 최종 수정일: 2026-11-29
+> 상태: **확정** · 최종 수정일: 2026-12-01
 > 선행 문서: SRS(Must 확정), `architecture.md`(검토중), `data-model.md`(검토중)
 > 관련 결정: ADR-0004 DB 세션 · ADR-0005 데이터 분리(남의 ID = 404) · **ADR-0008 에러 응답 형식**
 > 요청·응답 타입은 `packages/shared/src/api/`에 TypeScript로 한 번만 정의하고 web·api가 같이 쓴다(ADR-0007).
@@ -869,3 +869,4 @@ Cache-Control: no-store
 - 2026-11-28 인증 구현 반영: §1.3 `Cache-Control: no-store`를 모든 API 응답으로(구현이 전역 미들웨어), B2에 카카오 기타 오류·`code` 없음 → `error=kakao`와 검사 순서 추가
 - 2026-11-29 골프장 구현 반영(동작 변경 없음, 명확화): §7에 본문이 객체가 아닐 때·`:id` 형식 규칙 추가. `INVALID_JSON`은 본문 파싱이 미들웨어보다 먼저라 프록시 비밀·Origin 검사보다 먼저 응답될 수 있음(요청 ID는 예외 필터가 붙임)
 - 2026-11-29 라운드 D1~D5 구현 반영(동작 변경 없음, 명확화): ① 나인추가 횟수 ≥ 1이면 **저장될** 금액이 1~1,000,000이어야 하므로, 금액 0을 보내거나 캐디피 1원이라 기본 금액이 ⌊1 ÷ 2⌋ = 0이 되면 400(`fields: nineExtFee OUT_OF_RANGE`, DB CHECK와 같은 규칙). D4에서는 기존 값과 합친 결과로 판단하므로 404(라운드) 뒤에 나온다 ② 422 `GOLF_CLUB_HIDDEN`은 `fields: golfClubId`, `NINE_EXT_FEE_WITHOUT_COUNT`는 `nineExtFee`, `NINE_EXT_SLOT1_ONLY`·409는 `slot`. 404 `GOLF_CLUB_NOT_FOUND`는 `fields` 없음(없는 ID와 같은 응답) ③ D4에서 `golfClubId`가 기존과 같으면 숨김 검사를 하지 않는다 ④ D1 쿼리는 모르는 쿼리 → 400 `UNKNOWN_FIELD`, 같은 쿼리를 두 번 → `INVALID_TYPE`, 형식 오류 → `INVALID_FORMAT`, 범위 밖 → `OUT_OF_RANGE` ⑤ 숨김 검사와 저장 사이에 C4가 끼지 못하게 골프장 행을 `FOR SHARE`로 잠근다
+- 2026-12-01 E1 구현 반영(동작 변경 없음, 명확화): `month` 누락 → 400 `REQUIRED`, 형식 오류 → `INVALID_FORMAT`, 2000~2099 밖 → `OUT_OF_RANGE`, 모르는 쿼리(`userId` 등) → `UNKNOWN_FIELD`(D1과 같은 규칙). 숨긴 골프장의 라운드도 집계에 포함. 집계는 월 합계·날짜별 두 쿼리(둘 다 `WHERE user_id`)
