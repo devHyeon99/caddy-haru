@@ -1,0 +1,115 @@
+import type { GolfClub, Round, RoundSlot } from '@caddy-haru/shared';
+import type { Page, Request } from '@playwright/test';
+
+// 화면 E2E용 가짜 API — api-spec의 응답 모양만 흉내 낸다(서버 규칙은 API E2E가 검증)
+
+const T = '2026-11-29T00:00:00.000Z';
+
+export interface FakeState {
+  clubs: GolfClub[];
+  rounds: Round[];
+  /** 다음 D3에 돌려줄 오류 응답 */
+  failNextPost: { status: number; body: unknown } | null;
+  posts: unknown[];
+}
+
+export function makeClub(id: number, name: string, fee: number, isDefault = false): GolfClub {
+  return { id, name, defaultCaddyFee: fee, isDefault, createdAt: T, updatedAt: T };
+}
+
+export function makeRound(slot: RoundSlot, playedOn: string): Round {
+  return {
+    id: 900 + slot,
+    playedOn,
+    slot,
+    golfClub: { id: 12, name: '가나 CC', hidden: false },
+    caddyFee: 160000,
+    nineExtCount: 0,
+    nineExtFee: 0,
+    overFee: 0,
+    income: 160000,
+    roundHalfUnits: 2,
+    createdAt: T,
+    updatedAt: T,
+  };
+}
+
+const json = (status: number, body: unknown) => ({
+  status,
+  contentType: 'application/json',
+  body: JSON.stringify(body),
+});
+
+export async function installFakeApi(
+  page: Page,
+  init: Partial<FakeState> = {},
+): Promise<FakeState> {
+  const state: FakeState = {
+    clubs: [
+      makeClub(12, '가나 CC', 160000, true),
+      makeClub(15, '다라 컨트리클럽 이름이 아주 긴 골프장', 150000),
+    ],
+    rounds: [],
+    failNextPost: null,
+    posts: [],
+    ...init,
+  };
+  let nextId = 300;
+  // 주소가 /api/로 시작하는 요청만 (`**/api/**`는 Vite의 /src/shared/api/*.ts 모듈까지 잡는다)
+  await page.route(
+    (url) => url.pathname.startsWith('/api/'),
+    async (route) => {
+      const req: Request = route.request();
+      const url = new URL(req.url());
+      const path = url.pathname;
+      if (path === '/api/health')
+        return route.fulfill(json(200, { status: 'ok', version: 'e2e', uptimeSec: 1 }));
+      if (path === '/api/auth/me') return route.fulfill(json(200, { id: 1, createdAt: T }));
+      if (path === '/api/golf-clubs' && req.method() === 'GET')
+        return route.fulfill(json(200, { items: state.clubs }));
+      if (path === '/api/rounds' && req.method() === 'GET') {
+        const date = url.searchParams.get('date');
+        return route.fulfill(json(200, { items: state.rounds.filter((r) => r.playedOn === date) }));
+      }
+      if (path === '/api/rounds' && req.method() === 'POST') {
+        const body = req.postDataJSON() as {
+          playedOn: string;
+          slot: RoundSlot;
+          golfClubId: number;
+          caddyFee: number;
+          overFee: number;
+          nineExtCount: number;
+          nineExtFee?: number;
+        };
+        state.posts.push(body);
+        if (state.failNextPost) {
+          const fail = state.failNextPost;
+          state.failNextPost = null;
+          return route.fulfill(json(fail.status, fail.body));
+        }
+        const club = state.clubs.find((c) => c.id === body.golfClubId)!;
+        const nineExtFee = body.nineExtFee ?? 0;
+        const saved: Round = {
+          id: nextId++,
+          playedOn: body.playedOn,
+          slot: body.slot,
+          golfClub: { id: club.id, name: club.name, hidden: false },
+          caddyFee: body.caddyFee,
+          nineExtCount: body.nineExtCount,
+          nineExtFee,
+          overFee: body.overFee,
+          income: body.caddyFee + nineExtFee + body.overFee,
+          roundHalfUnits: 2 + body.nineExtCount,
+          createdAt: T,
+          updatedAt: T,
+        };
+        state.rounds.push(saved);
+        return route.fulfill(json(201, saved));
+      }
+      return route.fulfill(
+        json(404, { error: { code: 'NOT_FOUND', message: '없음', requestId: 'e2e' } }),
+      );
+    },
+  );
+  return state;
+}

@@ -74,6 +74,6 @@ describe('LoginPage (SCR-06)', () => {
     loggedIn = true;
     const { router } = renderApp(['/login']);
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
-    expect(await screen.findByText(/로그인됨/)).toBeTruthy();
+    expect(await screen.findByRole('link', { name: '＋ 라운드 추가' })).toBeTruthy();
   });
 });

@@ -35,3 +35,4 @@
 ## 변경 이력
 - 2026-11-28 화면 컴포넌트 테스트 도구(jsdom + Testing Library) 추가 — 인증 화면 구현(T-W04·05·08·09)
 - 2026-11-29 입력 검증 라이브러리 `class-validator` 0.15.1 + `class-transformer` 0.5.1 추가 — architecture §3.2의 전역 `ValidationPipe`(`whitelist`·`forbidNonWhitelisted`)가 쓰는 NestJS 기본 조합. 숫자 자동 변환은 끔(`"150000"` → 400). 실패는 api-spec §2.2 필드 코드로 바꿔 `fields`에 모음(`apps/api/src/common/validation/`)
+- 2026-11-30 화면 E2E 도구 Playwright `@playwright/test` 1.65.1 추가(정확한 버전, Chromium만) — 라운드 추가 화면(T-W01·02·03·10). API는 `page.route` 가짜 응답, Vite 개발 서버만 띄워 서버·DB 없이 돈다. CI는 `pnpm build` 뒤 `playwright install --with-deps chromium` → `test:e2e`, 실패 시 보고서 업로드. 브라우저가 필요해 `pnpm check`에는 넣지 않음
