@@ -15,6 +15,7 @@ import {
   updateGolfClub,
   useGolfClubs,
 } from './api';
+import { newRoundPath, type GolfClubFirstState } from '../rounds/paths';
 import { DeleteGolfClubDialog } from './DeleteGolfClubDialog';
 import {
   deleteResultMessage,
@@ -56,6 +57,11 @@ function useLeaveForm() {
 /** SCR-05f 골프장 추가 — `/settings/golf-clubs/new` (FR-004, FR-006) */
 export function NewGolfClubPage() {
   const clubs = useGolfClubs();
+  const location = useLocation();
+  // AC-001-5: 라운드 추가에서 골프장이 없어 넘어왔으면, 저장 뒤 그 날짜로 SCR-02에 돌아간다
+  const [afterSaveRoundDate] = useState(
+    () => (location.state as GolfClubFirstState | null)?.afterSaveRoundDate,
+  );
   if (clubs.isPending) return <LoadingPage title="골프장 추가" />;
   // 첫 골프장이면 "기본 골프장" 스위치를 켠 채로 시작 (ui-design §4.10, §3.2)
   const isFirst = clubs.isSuccess && clubs.data.length === 0;
@@ -65,6 +71,7 @@ export function NewGolfClubPage() {
       initial={{ name: '', fee: '', isDefault: isFirst }}
       club={null}
       onNotFound={() => {}}
+      afterSaveRoundDate={afterSaveRoundDate}
     />
   );
 }
@@ -144,9 +151,11 @@ interface FormProps {
   initial: GolfClubFormValues;
   club: GolfClub | null;
   onNotFound: () => void;
+  /** 라운드 추가에서 넘어왔을 때(AC-001-5) — 저장하면 이 날짜로 SCR-02 */
+  afterSaveRoundDate?: string;
 }
 
-function GolfClubForm({ mode, initial, club, onNotFound }: FormProps) {
+function GolfClubForm({ mode, initial, club, onNotFound, afterSaveRoundDate }: FormProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -192,7 +201,8 @@ function GolfClubForm({ mode, initial, club, onNotFound }: FormProps) {
       setLeaving(true);
       applySavedGolfClub(queryClient, saved);
       showToast(mode === 'new' ? '골프장을 추가했어요.' : '저장했어요.');
-      leave();
+      if (afterSaveRoundDate) void navigate(newRoundPath(afterSaveRoundDate), { replace: true });
+      else leave();
     },
     onError: (error) => {
       const view = toSaveErrorView(error);
@@ -272,6 +282,12 @@ function GolfClubForm({ mode, initial, club, onNotFound }: FormProps) {
           저장
         </button>
       </header>
+
+      {afterSaveRoundDate && (
+        <p className={s.infoBox} role="status">
+          먼저 골프장을 등록해 주세요. 저장하면 라운드 추가로 이어져요.
+        </p>
+      )}
 
       {banner && (
         <p className={s.banner} role="alert">

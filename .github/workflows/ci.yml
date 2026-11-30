@@ -44,6 +44,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      # 화면 E2E (test-plan §5 T-W01·02·03·10) — 가짜 API + Vite 개발 서버, 360×640 Chromium
+      - name: Playwright 브라우저 설치
+        run: pnpm --filter @caddy-haru/web exec playwright install --with-deps chromium
+      - name: 화면 E2E
+        run: pnpm --filter @caddy-haru/web test:e2e
+      - name: 화면 E2E 보고서 (실패 시)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
       - name: 초기 JS 크기 (NFR-002 목표 gzip 200KB 이하)
         run: |
           for f in apps/web/dist/assets/index-*.js; do

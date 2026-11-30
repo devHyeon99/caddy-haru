@@ -1,12 +1,23 @@
 import { Link } from 'react-router';
+import { todayInSeoul } from '../../shared/lib/date';
 import * as layout from '../../shared/ui/layout.css';
+import { useGolfClubs } from '../golf-clubs/api';
+import { useRoundsByDate } from '../rounds/api';
+import { newRoundPath } from '../rounds/paths';
+import * as s from './home.css';
 
-// 임시 홈: 인증 가드(AC-040-4) 뒤에 보이는 자리. SCR-01 홈(FR-001·011)은 라운드 구현 때 교체한다.
+// 임시 홈: 인증 가드(AC-040-4) 뒤에 보이는 자리. SCR-01 홈(이번 달 요약·오늘 기록, FR-011)은 통계 때 교체한다.
 export function HomePage() {
+  const today = todayInSeoul();
+  // ui-design §1.4: 홈을 열 때 C1·D1(오늘)을 미리 불러둔다 → [라운드 추가]를 누르면 폼이 바로 채워진다 (AC-N001-3)
+  useGolfClubs();
+  useRoundsByDate(today);
   return (
     <main className={layout.page}>
       <h1 className={layout.title}>캐디하루</h1>
-      <p className={layout.muted}>로그인됨. 라운드 기록 화면은 준비 중이에요.</p>
+      <Link to={newRoundPath(today)} className={s.addRound}>
+        ＋ 라운드 추가
+      </Link>
       <nav className={layout.links}>
         <Link to="/stats">통계</Link>
         <Link to="/settings">설정</Link>
