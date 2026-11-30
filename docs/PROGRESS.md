@@ -42,6 +42,7 @@
 - [x] 2026-11-29 **라운드 API 구현 (FR-001·002·003·005·008, 브랜치 `feat/rounds`)**: D1(`month`·`date`, 날짜 → 부 순)·D2·D3(201 + Location)·D4(기존 값과 합친 결과 검증)·D5(204). 검증 순서 400 → 404 → 422 → 409, 남의 `golfClubId` → 404, 숨긴 골프장 → 422(D4는 바꿀 때만), 나인추가 1부만·최대 2회·0회+금액 422·금액 생략 → shared `defaultNineExtFee`. 골프장 행 `FOR SHARE`·라운드 행 `FOR UPDATE`, 중복은 유니크 위반 → 409(동시 5개 → 201 하나). 공유 타입 `Round` 등, 날짜 도우미. 격리 표를 `isolation.e2e-spec.ts`로 옮기고 D2·D4·D5 추가. 테스트 API 193개(+95). 로컬 Docker 이미지 `/api/rounds` 401 확인(T-D03). DDL 변경 없음
 - [x] 2026-11-29 **라운드 API 병합·운영 확인** (PR #15): CI·Deploy API 성공, 운영 `/api/health` `version` `bb66b5b` → `81c1299`(병합 커밋), Worker 경유 `/api/rounds?month=`·`/api/rounds/1`·`/api/golf-clubs` 401 (T-D03)
 - [x] 2026-11-30 **라운드 추가 화면 SCR-02 (FR-001·002·005·006·008, 브랜치 `feat/round-screens`)**: `/rounds/new?date=`. 부 자동 선택(그날 D1, 기록 있는 부 회색·점, 모두 찬 날 저장 막기)·기본 골프장·기본 캐디피 채우기·골프장 바꾸면 캐디피·나인추가 자동/직접 금액·되돌리기·2·3부 나인추가 오류(AC-008-7)·이 라운드 수입. 저장 두 곳, 409·422·404·500 표시, 토스트 [같은 날 하나 더], "버릴까요?"(`useBlocker`), 골프장 없으면 SCR-05f → 저장 뒤 SCR-02(AC-001-5). 임시 홈에 [라운드 추가] + C1·D1 미리 불러오기. **Playwright 1.65.1 설치**(CI 단계 추가, 가짜 API). 테스트 web 138개(+55), E2E 4개(T-W01·02·03·10 SCR-02 부분). 초기 JS gzip 135,121바이트(약 132KiB). **로컬 실제 API·DB 확인(사용자)**: 라싸CC 1부 저장 → [같은 날 하나 더] → 2부 자동 선택·저장, DB `rounds`에 2건(캐디피 160,000·오버피 0·나인추가 0/0, `played_on` 한국 날짜)
+- [x] 2026-11-30 **라운드 추가 화면 병합·운영 확인** (PR #17): CI(Playwright 포함)·Deploy API 성공, 운영 `version` `add0341`(병합 커밋)·Worker 새 번들 `index-C8XlvrDa.js` 확인. 사용자 실기기: 라운드 저장, iOS Safari 숫자 키패드 위 상단 [저장] 보임(T-M01), 라운드 있는 골프장 삭제 = 숨김. 운영 골프장 숨김 경로 재확인으로 FR-004 운영 확인 끝
 - [x] 2026-11-27 **ADR-0009 프론트 라이브러리 결정:** React Router · TanStack Query(메모리 캐시만, 저장 재시도 없음, 포커스 시 재요청 끔) · vanilla-extract · Radix Dialog + vaul. 시트 열림 = 주소 `date`, 뒤로 가기 = 닫기
 
 ## 확정된 핵심 사항 (요약)
@@ -80,8 +81,8 @@
    - [x] 골프장 화면 SCR-05·05f·DLG-02 (PR #12 병합, 2026-11-29): 목록·추가·수정·기본 변경·삭제 확인 창(숨김/삭제 안내), T-W11. **2026-11-29 운영 실기기 확인: 추가·수정·삭제 성공**(운영에 라운드가 없어 숨김 경로는 로컬에서만 확인, 라운드 구현 뒤 운영 재확인)
    - [x] **운영 API 기동 실패 수정** (PR #13 병합, 2026-11-29, 운영 `version` `dd0ddb9` 확인): 운영 실기기에서 골프장 저장 실패 → Render 로그 `Cannot find module '@caddy-haru/shared'`. `pnpm deploy --legacy`가 shared를 `/repo`로 가는 심볼릭 링크로만 남겨 최종 이미지에서 끊어짐. 골프장 DTO가 shared의 **값**(상수)을 처음 import해서 드러남(전에는 타입만). Render는 PR #9 이미지(`4eac88a`)를 계속 서비스 중이었고, `Deploy API`는 배포 훅 200만 보므로 성공으로 표시됨. Dockerfile에서 실제 파일로 복사 + 최종 이미지에서 `require` 확인 추가. 로컬 이미지로 기동·`/api/golf-clubs` 401 확인
    - [x] 라운드 API (FR-001·002·003·005·008, PR #15 병합, 2026-11-29): D1~D5, 격리 표 D2·D4·D5(T-E07), T-E04·13~16, T-E06·18 라운드 부분. **운영 `version` `81c1299`(병합 커밋) 확인**, Worker 경유 `/api/rounds`·`/api/rounds/1` 401 (T-D03). 로그인 상태의 실제 저장은 라운드 화면 뒤 실기기로
-   - [x] 라운드 추가 화면 SCR-02 + Playwright (브랜치 `feat/round-screens`, PR 전, 2026-11-30): T-W06·07, T-W01·02·03·10 SCR-02 부분. 2026-11-30 사용자가 로컬 실제 API·DB로 저장 확인(1부 → [같은 날 하나 더] → 2부). **남은 확인**: 병합 뒤 운영 실기기 저장·iOS 키패드 위 [저장](T-M01)
-   - [ ] **← 다음 작업** 라운드 수정 SCR-02e + 삭제 DLG-01 (FR-003). 운영에서 골프장 숨김 경로 재확인
+   - [x] 라운드 추가 화면 SCR-02 + Playwright (PR #17 병합, 2026-11-30): T-W06·07, T-W01·02·03·10 SCR-02 부분. 로컬 실제 API·DB 저장 확인(1부 → [같은 날 하나 더] → 2부). **운영 확인 끝**: 운영 `version` `add0341`(병합 커밋)·Worker 새 번들 `index-C8XlvrDa.js` 확인. 사용자 실기기: 라운드 저장, iOS Safari 숫자 키패드 위 상단 [저장] 보임(T-M01), 라운드 있는 골프장 삭제 = 숨김
+   - [ ] **← 다음 작업** 라운드 수정 SCR-02e + 삭제 DLG-01 (FR-003)
 5. [ ] (병행, Should) `use-cases.md`의 UC-00, UC-02 ~ UC-07 작성
 6. [ ] 사용자 할 일 (구현 시작 전까지)
    - [x] 카카오 개발자 콘솔 앱 등록 (2026-11-27, **Redirect URI는 임시 주소**)
@@ -89,7 +90,7 @@
    - [ ] **age 키 쌍 생성 → 백업 워크플로(`backup.yml`) 작업 때 함께** (2026-11-28 사용자 결정: 지금은 DB가 비어 있어 미룸). 방법: `brew install age` → `age-keygen -o ~/caddy-haru-backup.key` → 공개키만 `gh secret set BACKUP_AGE_RECIPIENT` → 개인키는 비밀번호 관리자 + 오프라인 보관 후 원본 삭제 → `brew uninstall age` (ADR-0006). **실데이터 기록 시작 전에 반드시 완료**
    - [x] ~~**인증 배포 준비**~~ (2026-11-28 완료, Neon PG 17 Singapore, Auto-Deploy 끔 → `deploy-api.yml`): ① Neon 프로젝트(AWS Singapore, PG 17) ② GitHub Secrets `DIRECT_DATABASE_URL`(direct)·`RENDER_DEPLOY_HOOK_URL` ③ Render 환경 변수 `DATABASE_URL`(pooled `-pooler`)·`KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET`·`KAKAO_REDIRECT_URI`·`APP_ORIGIN`, **`PROXY_SECRET`이 Render에도 Worker와 같은 값인지 확인**(없으면 `/api/health` 외 전부 403) ④ Render Auto-Deploy 끄기 ⑤ 병합 후 Actions `Deploy API` 성공 확인 → 실기기 로그인(T-D05)
    - [x] (2026-11-28 완료) Worker 첫 배포 뒤 카카오 Redirect URI를 `https://caddy-haru.eomhh99.workers.dev/api/auth/kakao/callback`으로 바꾸기
-7. [ ] 구현 1주차에 확인: ~~Drizzle 버전 고정, Render 배포 훅·자동 배포 끄기, 카카오 동의 항목 없이 로그인, Worker 프록시 302·여러 `Set-Cookie`~~ (2026-11-28 모두 확인, T-D01·02·04·05). 남은 것: 카카오 로그인 버튼 가이드 원문 대조(가이드 값으로 구현함)·iOS 키패드 위 저장 버튼 (ui-design §8)
+7. [ ] 구현 1주차에 확인: ~~Drizzle 버전 고정, Render 배포 훅·자동 배포 끄기, 카카오 동의 항목 없이 로그인, Worker 프록시 302·여러 `Set-Cookie`~~ (2026-11-28 모두 확인, T-D01·02·04·05). 남은 것: 카카오 로그인 버튼 가이드 원문 대조(가이드 값으로 구현함). ~~iOS 키패드 위 저장 버튼~~ (2026-11-30 실기기 확인, T-M01)
 
 ## 막힌 것 / 사용자 결정 필요
 
