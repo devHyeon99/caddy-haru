@@ -29,6 +29,9 @@
 ## 새로 생긴 질문
 - 없음
 
+## 운영 배포 확인
+- PR #24 병합 → main CI·Deploy API 성공, 운영 `version` `5f5df68`, Worker 번들 = 로컬 main 빌드 해시(`index-EMfQ3gue.js`·`StatsPage-DWBE7l53.js`), `/stats` 200, `/api/stats/monthly` 401
+
 ## 다음 세션에 넘길 것
-- PR 병합 → 운영 배포 확인(Worker 번들) → 사용자 실기기로 통계 탭 확인 (T-W14 운영)
+- 사용자 실기기로 통계 탭 확인 (T-W14 운영)
 - 그 뒤 Must 기능 구현 끝 → Phase 3 → 4 전환 점검, 백업 워크플로·age 키(실데이터 전 필수)
