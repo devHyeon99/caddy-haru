@@ -1,6 +1,6 @@
 # 시스템 아키텍처
 
-> 상태: **확정** · 최종 수정일: 2026-11-28
+> 상태: **확정** · 최종 수정일: 2026-12-02
 > 선행 조건: SRS Must 요구사항 확정, ADR-0002(기술 스택)
 > 관련 결정: ADR-0002 기술 스택 · ADR-0009 프론트 라이브러리 · ADR-0004 로그인 세션 · ADR-0005 데이터 분리 강제 · ADR-0006 백업 · ADR-0007 모노레포 · ADR-0003 ORM(Drizzle) · 데이터 모델: `data-model.md`
 
@@ -521,8 +521,10 @@ flowchart LR
 
 **`backup.yml` 요점**
 - `schedule: cron '0 18 * * *'`(UTC 18시 = 한국 03시) + `workflow_dispatch`(수동 실행).
-- Neon과 같은 주 버전의 `postgresql-client`(17)를 설치하고 `pg_dump --format=custom --no-owner --no-privileges "$DIRECT_DATABASE_URL"` 실행.
-- 암호화 전에 `pg_restore --list`로 아카이브가 깨지지 않았는지 검사한다. 잡 요약(Job Summary)에는 테이블별 **행 수만** 기록한다(데이터 내용은 쓰지 않음).
+- 단계는 `.github/scripts/backup-db.sh` 하나에 모았다(로컬 DB로 같은 흐름을 돌려 볼 수 있게). pg 도구는 Neon과 같은 주 버전의 `postgres:17` 이미지로 실행하고, 연결 문자열은 컨테이너에 환경 변수로만 넘긴다.
+- `pg_dump --format=custom --no-owner --no-privileges` (direct 연결 `DIRECT_DATABASE_URL`).
+- 암호화 전에 검사 2가지: `pg_restore --list`(아카이브가 깨지지 않았는지) + **잡 안의 빈 `postgres:17` 서비스 컨테이너에 실제로 복원**(`--exit-on-error --single-transaction`). 잡 요약(Job Summary)에는 복원한 DB의 테이블별 **행 수만** 기록한다(데이터 내용은 쓰지 않음). 검사 하나라도 실패하면 잡 실패 · 결과 파일 없음.
+- 평문 덤프는 러너 메모리(`/dev/shm`)에만 잠깐 두고 끝나면 지운다.
 - `age -r "$BACKUP_AGE_RECIPIENT"`로 암호화 → `caddy-haru-YYYYMMDD.dump.age` → `actions/upload-artifact`(`retention-days: 90`). **평문 덤프는 디스크·로그·아티팩트에 남기지 않는다** (공개 저장소의 아티팩트는 GitHub에 로그인한 누구나 받을 수 있다).
 - 복호화 개인키는 GitHub에 두지 않는다 → 워크플로나 저장소가 털려도 백업을 읽을 수 없다.
 - 실패하면 GitHub이 메일로 알린다. **주의:** 공개 저장소는 60일 동안 활동이 없으면 예약 워크플로가 자동으로 꺼진다. GitHub이 미리 경고 메일을 보내므로, 받으면 다시 켠다.
@@ -559,3 +561,4 @@ flowchart LR
 - 2026-11-27 §8.2 PR Preview: `wrangler.jsonc` `previews.vars`. Preview에는 `PROXY_SECRET`을 두지 않아 `/api`는 503(운영 API·데이터와 분리, 화면 확인 전용)
 - 2026-11-28 인증 구현 반영: §5.1 프록시 비밀 fail closed·로컬 Vite 프록시 헤더, §8.2 `deploy-api.yml`은 CI 성공 후(`workflow_run`) 마이그레이션 → 배포 훅
 - 2026-11-29 §5.3 Render 직접 깨우기 추가: 잠든 Render가 Worker 경유 요청에 즉시 502를 주고 깨어나지 않음(운영에서 발견, 사용자 승인)
+- 2026-12-02 §9 `backup.yml` 구현 반영: 단계를 `.github/scripts/backup-db.sh`로 모음, pg 도구는 `postgres:17` 이미지, 아카이브 검사에 **빈 DB 실제 복원** 추가(매일 복원 가능 여부까지 확인), 평문은 `/dev/shm`에만. 복원 연습(사용자, 개인키로 복호화)은 그대로
