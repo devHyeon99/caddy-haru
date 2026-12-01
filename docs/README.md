@@ -28,8 +28,9 @@ docs/
 ├── 03-decisions/             결정 기록 (ADR) — 전 단계 공통
 │   └── ADR-0001-*.md
 │
-├── 04-test/                  Phase 4 · 테스트 (구현 단계에서 생성)
-│   └── test-plan.md
+├── 04-test/                  Phase 4 · 테스트 · 운영
+│   ├── test-plan.md            테스트 목록(T-U·I·E·W·M·D)과 결과
+│   └── operations.md           배포 확인 · 백업·복원 · 무료 티어 · 지인 초대 · 정기 점검
 │
 ├── 05-sessions/              세션 작업 로그 — 전 단계 공통
 │   └── YYYY-MM-DD-주제.md
