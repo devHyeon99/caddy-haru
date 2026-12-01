@@ -54,6 +54,7 @@
 - [x] 2026-12-02 **Phase 3 → 4 전환 점검**: Must FR 11개 모두 운영 확인, 전체 테스트 통과(shared 21·web 215·api 205·E2E 14). **아직 전환 안 함** — 남은 것: ① 백업 2단(ADR-0006) ② T-I09 정수 집계(⬜, T-E19가 사실상 다룸) ③ T-E10 Origin PATCH·DELETE 테스트 ④ T-W01·02 자동 검사가 없는 화면(로그인·깨우기·설정·골프장·DLG-02) ⑤ SRS §6에 Must NFR 줄 없음·FR-001 등 상태 문구 낡음. T-W03 30초 사용자 측정은 Phase 4 항목
 - [x] 2026-12-02 **백업 유지 결정 (사용자)**: "1인 사용인데 백업이 필요한가" → 선택지(ADR-0006 그대로 / 수동 CSV 내보내기 / Neon 6시간만) 중 **ADR-0006 그대로**
 - [x] 2026-12-02 **백업 워크플로 (NFR-004·AC-N004-2, 브랜치 `ci/backup`)**: `.github/workflows/backup.yml`(매일 03:00 KST + 수동) + `.github/scripts/backup-db.sh`(postgres:17 이미지로 pg_dump → `--list` → **잡 안의 빈 postgres:17에 실제 복원** → age 암호화 → 아티팩트 90일, 평문은 `/dev/shm`에만, 요약에 행 수만). 로컬 DB·테스트 키로 성공·실패 경우 확인(T-D09 🔶), shellcheck·actionlint 통과. ADR-0006·architecture §9 변경 이력. 사용자: age 설치 완료, **키 생성·`BACKUP_AGE_RECIPIENT` 등록·개인키 보관 진행 중**
+- [x] 2026-12-02 **백업 병합·운영 첫 실행** (PR #26): 키 생성·`BACKUP_AGE_RECIPIENT` 등록(사용자). Actions `Backup DB` 수동 실행 성공 — 아티팩트 `caddy-haru-20261202`(90일), 빈 DB 복원 성공, 요약 행 수 rounds 7 등, 로그에 비밀 없음 (T-D09 ✅). 매일 03:00 KST 예약 실행 시작. **복원 연습(T-D10)은 남음**
 - [x] 2026-11-27 **ADR-0009 프론트 라이브러리 결정:** React Router · TanStack Query(메모리 캐시만, 저장 재시도 없음, 포커스 시 재요청 끔) · vanilla-extract · Radix Dialog + vaul. 시트 열림 = 주소 `date`, 뒤로 가기 = 닫기
 
 ## 확정된 핵심 사항 (요약)
@@ -97,12 +98,12 @@
    - [x] 달력 SCR-03·날짜 시트 SCR-03d + E1 API (FR-010, 브랜치 `feat/calendar`, 2026-12-01): T-E19·T-U06·T-W13, T-W01·02·10 달력 부분. "찾을 수 없어요" → [달력으로], 하단 탭 바. PR #22 병합·운영 배포 확인(`version` `c88cf7a`). **운영 확인 끝**(사용자 실기기 모두 정상)
    - [x] 통계 SCR-04 (FR-011, 브랜치 `feat/stats-screen`, 2026-12-01): T-W14, T-W01·02 통계 부분. PR #24 병합·운영 배포 확인(`version` `5f5df68`). **운영 확인 끝**(사용자 실기기 모두 정상) → 확인되면 Must 기능 구현 끝
    - [x] Phase 3 → 4 전환 점검 (2026-12-02): 남은 것 5개(위 최근 완료 참고)
-   - [ ] **← 다음 작업** 백업: 시크릿 `BACKUP_AGE_RECIPIENT` 등록(사용자) → `ci/backup` PR 병합 → 수동 실행 성공(T-D09) → 복원 연습(T-D10, 사용자 개인키) → 그 뒤 테스트 빈칸 ②~⑤ → Phase 4 전환
+   - [ ] **← 다음 작업** 백업: ~~시크릿 등록 → PR #26 병합 → 수동 실행 성공(T-D09)~~ → 복원 연습(T-D10, 사용자 개인키) → 그 뒤 테스트 빈칸 ②~⑤ → Phase 4 전환
 5. [ ] (병행, Should) `use-cases.md`의 UC-00, UC-02 ~ UC-07 작성
 6. [ ] 사용자 할 일 (구현 시작 전까지)
    - [x] 카카오 개발자 콘솔 앱 등록 (2026-11-27, **Redirect URI는 임시 주소**)
    - [x] Cloudflare·Render·Neon 계정 준비 (2026-11-27)
-   - [ ] **age 키 쌍 생성 (진행 중, 2026-12-02 `brew install age` 완료)**. 방법: `age-keygen -o ~/caddy-haru-backup.key` → `age-keygen -y ~/caddy-haru-backup.key | gh secret set BACKUP_AGE_RECIPIENT --repo devHyeon99/caddy-haru`(공개키만) → 개인키는 비밀번호 관리자 + 오프라인 보관 → **복원 연습(T-D10) 뒤에** 원본 삭제·`brew uninstall age` (ADR-0006). **실데이터 기록 시작 전에 반드시 완료**
+   - [ ] **age 키 쌍** — 2026-12-02 생성·`BACKUP_AGE_RECIPIENT` 등록 완료. 남은 것: 개인키 두 곳 보관 확인, 복원 연습(T-D10) 뒤 원본 삭제·`brew uninstall age`. 방법: `age-keygen -o ~/caddy-haru-backup.key` → `age-keygen -y ~/caddy-haru-backup.key | gh secret set BACKUP_AGE_RECIPIENT --repo devHyeon99/caddy-haru`(공개키만) → 개인키는 비밀번호 관리자 + 오프라인 보관 → **복원 연습(T-D10) 뒤에** 원본 삭제·`brew uninstall age` (ADR-0006). **실데이터 기록 시작 전에 반드시 완료**
    - [x] ~~**인증 배포 준비**~~ (2026-11-28 완료, Neon PG 17 Singapore, Auto-Deploy 끔 → `deploy-api.yml`): ① Neon 프로젝트(AWS Singapore, PG 17) ② GitHub Secrets `DIRECT_DATABASE_URL`(direct)·`RENDER_DEPLOY_HOOK_URL` ③ Render 환경 변수 `DATABASE_URL`(pooled `-pooler`)·`KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET`·`KAKAO_REDIRECT_URI`·`APP_ORIGIN`, **`PROXY_SECRET`이 Render에도 Worker와 같은 값인지 확인**(없으면 `/api/health` 외 전부 403) ④ Render Auto-Deploy 끄기 ⑤ 병합 후 Actions `Deploy API` 성공 확인 → 실기기 로그인(T-D05)
    - [x] (2026-11-28 완료) Worker 첫 배포 뒤 카카오 Redirect URI를 `https://caddy-haru.eomhh99.workers.dev/api/auth/kakao/callback`으로 바꾸기
 7. [ ] 구현 1주차에 확인: ~~Drizzle 버전 고정, Render 배포 훅·자동 배포 끄기, 카카오 동의 항목 없이 로그인, Worker 프록시 302·여러 `Set-Cookie`~~ (2026-11-28 모두 확인, T-D01·02·04·05). 남은 것: 카카오 로그인 버튼 가이드 원문 대조(가이드 값으로 구현함). ~~iOS 키패드 위 저장 버튼~~ (2026-11-30 실기기 확인, T-M01)
