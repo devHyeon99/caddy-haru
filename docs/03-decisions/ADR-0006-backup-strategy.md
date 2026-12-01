@@ -27,7 +27,7 @@
 | 1단 | Neon 즉시 복원 (무료 기본값, 6시간) |
 | 2단 | `.github/workflows/backup.yml`, 매일 03:00 KST(`0 18 * * *` UTC) + 수동 실행 |
 | 덤프 | `pg_dump --format=custom --no-owner --no-privileges`, **direct 연결**(`DIRECT_DATABASE_URL`), Neon과 같은 주 버전 클라이언트(17) |
-| 검사 | `pg_restore --list`로 아카이브 확인, 잡 요약에 테이블별 행 수만 기록 |
+| 검사 | `pg_restore --list`로 아카이브 확인 + 잡 안의 빈 postgres:17에 실제 복원, 잡 요약에 테이블별 행 수만 기록 (2026-12-02 보강) |
 | 암호화 | **age** 공개키(`BACKUP_AGE_RECIPIENT`)로 암호화. 복호화 개인키는 사용자의 비밀번호 관리자에만 보관하고 GitHub에는 두지 않음 |
 | 보관 | `actions/upload-artifact`, `retention-days: 90` |
 | 복원 연습 | 실사용 시작 전 1회, 이후 분기마다 1회. 결과를 세션 로그에 기록(AC-N004-2 증거) |
@@ -60,3 +60,4 @@
 
 ## 변경 이력
 - 2026-11-27 작성·승인 (사용자 선택: 둘 다)
+- 2026-12-02 구현 반영(결정 변경 없음, 검사 보강): `backup.yml` + `.github/scripts/backup-db.sh`. 검사에 "빈 postgres:17에 실제 복원"을 더함 — 목차만 보는 `--list`로는 복원 실패를 못 잡는다. pg 도구는 apt `postgresql-client-17` 대신 `postgres:17` 이미지(Neon과 같은 주 버전을 확실히). 2026-12-02 Phase 4 전환 점검 때 사용자가 "1인 사용인데 필요한가"를 물었고, 선택지(이 ADR 그대로 / 수동 CSV 내보내기 / Neon 6시간만) 중 **이 ADR 그대로 유지**를 선택

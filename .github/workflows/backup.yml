@@ -1,0 +1,60 @@
+# DB 백업 2단 — 매일 03:00 KST + 수동 실행 (ADR-0006, architecture §9, NFR-004·AC-N004-2)
+# Neon(direct) → pg_dump 17 → 아카이브 검사 → 빈 postgres:17에 복원해 보기 → age 암호화 → 아티팩트 90일
+# 전제: GitHub Secrets DIRECT_DATABASE_URL(배포와 같음)·BACKUP_AGE_RECIPIENT(age 공개키). 개인키는 GitHub 밖에만
+# 공개 저장소 아티팩트는 로그인한 누구나 받을 수 있다 → 평문 덤프는 디스크·로그·아티팩트에 남기지 않는다
+# 주의: 공개 저장소는 60일 동안 활동이 없으면 예약 실행이 꺼진다. 경고 메일을 받으면 다시 켠다
+name: Backup DB
+
+on:
+  schedule:
+    - cron: '0 18 * * *' # UTC 18시 = 한국 03시
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-db
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      # 복원 검사용 빈 DB — Neon과 같은 주 버전. 잡이 끝나면 사라진다
+      restore:
+        image: postgres:17
+        env:
+          POSTGRES_USER: caddy_haru
+          POSTGRES_PASSWORD: caddy_haru
+          POSTGRES_DB: caddy_haru_restore
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U caddy_haru"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: age 설치
+        run: sudo apt-get update -q && sudo apt-get install -y -q age
+      - name: 파일 이름 (한국 날짜)
+        id: name
+        run: echo "base=caddy-haru-$(TZ=Asia/Seoul date +%Y%m%d)" >> "$GITHUB_OUTPUT"
+      - name: 백업 (덤프 → 검사 → 복원 → 암호화)
+        run: .github/scripts/backup-db.sh
+        env:
+          SOURCE_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          RESTORE_DATABASE_URL: postgres://caddy_haru:caddy_haru@localhost:5432/caddy_haru_restore
+          AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          OUT_FILE: ${{ runner.temp }}/${{ steps.name.outputs.base }}.dump.age
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.base }}
+          path: ${{ runner.temp }}/${{ steps.name.outputs.base }}.dump.age
+          retention-days: 90
+          if-no-files-found: error
+          # 암호문은 압축되지 않는다
+          compression-level: 0
