@@ -194,7 +194,7 @@
 | FR-010 | ui-design SCR-03·03d · api-spec E1·D1 | `apps/api/src/stats/` (E1) · `apps/web/src/features/calendar/` (`CalendarPage` = 홈 `/`·`DaySheet`) · `shared/ui/TabBar.tsx` | T-E19 · T-E06 · T-U06 · T-W13 · T-W01·02·10 | API·SCR-03(홈)·03d 운영 확인 |
 | FR-011 | ui-design SCR-04·SCR-03 월 합계 · api-spec E1 · data-model §5 | `apps/api/src/stats/` (E1 `summary`) · shared `averagePerRound` · 달력 월 합계 · `apps/web/src/features/stats/` (`StatsPage` SCR-04) | T-E19 · T-U03 · T-I09 · T-W14 · T-W01·02 | 운영 확인 |
 | FR-040 | ui-design SCR-06·00 · api-spec B1~B4 · architecture §4 · ADR-0004 | `apps/api/src/auth/` · `apps/web/src/` 로그인·깨우기·가드 | T-E08·09·10·21~25 · T-W04·05·08·09 · T-D05·08 | 운영 확인 |
-| NFR-001 | ui-design §1.1(360px·44px 토큰)·§5(30초 흐름) | `shared/styles/theme.css.ts` · `shared/ui/*.css.ts` · 상단·하단 [저장] | T-W01·02(Playwright 전 화면) · T-W03 · T-M01 | 360px·44px 자동 검사 통과 · 30초 사용자 측정은 Phase 4 |
+| NFR-001 | ui-design §1.1(360px·44px 토큰)·§5(30초 흐름) | `shared/styles/theme.css.ts` · `shared/ui/*.css.ts` · 상단·하단 [저장] | T-W01·02(Playwright 전 화면) · T-W03 · T-M01 | 360px·44px 자동 검사 통과 · 30초 사용자 측정 통과(10~15초, 2026-12-02) |
 | NFR-003 | ADR-0005 · architecture §3 · data-model §3 복합 FK · api-spec §3 | Repository 첫 인자 `userId` · `WHERE id AND user_id` · 복합 FK · `SessionGuard` · `OriginCheckMiddleware` | T-E02~07 · T-E10 · T-I02·05 | 통과 |
 | NFR-004 | ADR-0006 · architecture §9 | 저장은 커밋 뒤에만 성공 응답 · `.github/workflows/backup.yml` · `.github/scripts/backup-db.sh` | T-D09 · T-D10 · `rounds.e2e-spec.ts`(AC-N004-1) | 운영 백업 매일 · 복원 연습 통과 |
 | NFR-005 | data-model §4(`integer` + CHECK)·§5 정수 집계 | `database/schema.ts` · `stats.repository.ts` · shared `averagePerRound` | T-I04·09·10 · T-U03 · T-E19 | 통과 |
@@ -232,3 +232,4 @@
 - 2026-12-01 §6 FR-011 상태 "SCR-04 운영 배포"(PR #24, 운영 `version` `5f5df68`). 요구사항·인수 조건 변경 없음
 - 2026-12-01 §6 FR-011 상태 "운영 확인"(사용자 실기기: 통계 탭·달 이동·달력 합계 일치·수정 반영). 요구사항·인수 조건 변경 없음
 - 2026-12-02 §6: FR 상태 문구를 "운영 확인"으로 정리(FR-001·006·007·008·011·040), Must NFR 6줄(NFR-001·003·004·005·006·007) 추가, T-I09·T-E10 연결. 요구사항·인수 조건 변경 없음
+- 2026-12-02 §6 NFR-001 상태: AC-N001-3 사용자 측정 통과(10~15초). 요구사항·인수 조건 변경 없음

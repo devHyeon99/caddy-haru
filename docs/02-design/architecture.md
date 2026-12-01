@@ -529,7 +529,7 @@ flowchart LR
 - 복호화 개인키는 GitHub에 두지 않는다 → 워크플로나 저장소가 털려도 백업을 읽을 수 없다.
 - 실패하면 GitHub이 메일로 알린다. **주의:** 공개 저장소는 60일 동안 활동이 없으면 예약 워크플로가 자동으로 꺼진다. GitHub이 미리 경고 메일을 보내므로, 받으면 다시 켠다.
 
-**복원 절차** (Phase 4 운영 문서로 옮길 예정)
+**복원 절차** (요약. 실제로 할 때는 `docs/04-test/operations.md` §4를 따른다 — 명령어·분기 복원 연습·백업 멈춤 대처)
 1. *6시간 안*: Neon 콘솔 → Restore → 시각 선택. 가능하면 먼저 그 시각의 **분기(branch)를 만들어 데이터 확인** 후 루트 복원.
 2. *그 이전*: Actions에서 원하는 날짜의 아티팩트 내려받기 → `age -d -i <개인키> caddy-haru-YYYYMMDD.dump.age > caddy-haru.dump` → 새 Neon 분기(또는 로컬 postgres:17)에 `pg_restore --no-owner -d <URL> caddy-haru.dump` → 확인 후 연결 문자열 교체.
 3. **복원 연습**: 실사용 시작 전 1회, 이후 분기마다 1회, 2단계 절차로 로컬에 복원해 행 수를 비교한다. 결과를 세션 로그에 남긴다(AC-N004-2 증거).
@@ -562,3 +562,4 @@ flowchart LR
 - 2026-11-28 인증 구현 반영: §5.1 프록시 비밀 fail closed·로컬 Vite 프록시 헤더, §8.2 `deploy-api.yml`은 CI 성공 후(`workflow_run`) 마이그레이션 → 배포 훅
 - 2026-11-29 §5.3 Render 직접 깨우기 추가: 잠든 Render가 Worker 경유 요청에 즉시 502를 주고 깨어나지 않음(운영에서 발견, 사용자 승인)
 - 2026-12-02 §9 `backup.yml` 구현 반영: 단계를 `.github/scripts/backup-db.sh`로 모음, pg 도구는 `postgres:17` 이미지, 아카이브 검사에 **빈 DB 실제 복원** 추가(매일 복원 가능 여부까지 확인), 평문은 `/dev/shm`에만. 복원 연습(사용자, 개인키로 복호화)은 그대로
+- 2026-12-02 §9 복원 절차의 실행 순서를 `docs/04-test/operations.md` §4로 이관(이 절은 요약만 유지)
