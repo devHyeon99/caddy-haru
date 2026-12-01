@@ -15,6 +15,10 @@ export interface FakeState {
   patches: unknown[];
   /** D5 주소 (DLG-01) */
   deletes: string[];
+  /** false면 B4 401 → 로그인 화면 (SCR-06) */
+  loggedIn: boolean;
+  /** A1 `/api/health` 상태 코드 — 503이면 서버가 잠든 상태 (SCR-00 깨우기) */
+  healthStatus: number;
 }
 
 export function makeClub(id: number, name: string, fee: number, isDefault = false): GolfClub {
@@ -58,6 +62,8 @@ export async function installFakeApi(
     posts: [],
     patches: [],
     deletes: [],
+    loggedIn: true,
+    healthStatus: 200,
     ...init,
   };
   let nextId = 300;
@@ -69,8 +75,19 @@ export async function installFakeApi(
       const url = new URL(req.url());
       const path = url.pathname;
       if (path === '/api/health')
-        return route.fulfill(json(200, { status: 'ok', version: 'e2e', uptimeSec: 1 }));
-      if (path === '/api/auth/me') return route.fulfill(json(200, { id: 1, createdAt: T }));
+        return route.fulfill(
+          state.healthStatus === 200
+            ? json(200, { status: 'ok', version: 'e2e', uptimeSec: 1 })
+            : { status: state.healthStatus, contentType: 'text/plain', body: 'waking' },
+        );
+      if (path === '/api/auth/me')
+        return route.fulfill(
+          state.loggedIn
+            ? json(200, { id: 1, createdAt: T })
+            : json(401, {
+                error: { code: 'UNAUTHENTICATED', message: '로그인 필요', requestId: 'e2e' },
+              }),
+        );
       if (path === '/api/golf-clubs' && req.method() === 'GET')
         return route.fulfill(json(200, { items: state.clubs }));
       if (path === '/api/rounds' && req.method() === 'GET') {

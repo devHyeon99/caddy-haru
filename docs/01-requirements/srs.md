@@ -183,17 +183,23 @@
 
 | 요구사항 | 설계 문서 | 구현 위치 | 테스트 | 상태 |
 |---|---|---|---|---|
-| FR-001 | ui-design SCR-02 · api-spec D3 · data-model §3.4 | `apps/api/src/rounds/` (D3) · `apps/web/src/features/rounds/` (SCR-02) | T-E13·14·16 · T-U10·11 · T-D03 · T-W03·06·07 | API·SCR-02 운영 확인 (수정·삭제 화면은 다음 작업) |
+| FR-001 | ui-design SCR-02 · api-spec D3 · data-model §3.4 | `apps/api/src/rounds/` (D3) · `apps/web/src/features/rounds/` (SCR-02) | T-E13·14·16 · T-U10·11 · T-D03 · T-W03·06·07 | 운영 확인 |
 | FR-002 | ui-design SCR-02 · api-spec D3·D4 · data-model §3.4 | `apps/api/src/rounds/` (`overFee`) · SCR-02 오버피 | T-E13 · T-U10 · T-D03 · T-W03·06 | API·SCR-02 운영 확인 |
 | FR-003 | ui-design SCR-02e·DLG-01 · api-spec D2·D4·D5 | `apps/api/src/rounds/` (D2·D4·D5) · `apps/web/src/features/rounds/` (`EditRoundPage`·`RoundForm`·`DeleteRoundDialog`) | T-E02·03·07·16 · T-D03 · T-W12 · T-W10 | API·SCR-02e·DLG-01 운영 확인 |
 | FR-004 | ui-design SCR-05·05f·DLG-02 · api-spec C1~C4 · data-model §3.3 | `apps/api/src/golf-clubs/` (API) · `apps/web/src/features/golf-clubs/` (화면) | T-I06~08 · T-E17 · T-E02·03·07 · T-W11 | 구현·운영 확인 완료 (2026-11-30 숨김 경로 포함) |
 | FR-005 | ui-design §3.2·SCR-02 · api-spec D1·D3(409) · data-model §3.4 유니크 | `apps/api/src/rounds/` (D1 정렬, 409) · SCR-02 부 자동 선택·사용 중 표시 | T-E16 · T-I01·02 · T-D03 · T-W07 | API·SCR-02 운영 확인 |
-| FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | `apps/api/src/golf-clubs/` (C1·C2·C3) · `GolfClubFormPage.tsx` (기본 캐디피 입력) | T-E13·17 · T-W07·11 | API·골프장 화면·SCR-02 자동 채움 구현 |
-| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) · SCR-05f 안내 문구·바뀐 필드만 C3 · D3·D4가 금액을 받아 저장 | T-E18(D1·E1) · T-W11 | API·화면 구현 |
-| FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | `apps/api/src/rounds/rounds.rules.ts` · shared `defaultNineExtFee` | T-E15 · T-U01·10 · T-I03 · T-D03 · T-W07 | API·SCR-02 운영 확인 · SCR-02e 구현 · E1 나인추가 합계 구현 |
+| FR-006 | ui-design SCR-02·05f · api-spec C1~C3 | `apps/api/src/golf-clubs/` (C1·C2·C3) · `GolfClubFormPage.tsx` (기본 캐디피 입력) | T-E13·17 · T-W07·11 | 운영 확인 |
+| FR-007 | ui-design SCR-05f · api-spec C3 · data-model §3.4 복사 저장 | `golf-clubs.repository.ts` update (rounds 안 건드림) · SCR-05f 안내 문구·바뀐 필드만 C3 · D3·D4가 금액을 받아 저장 | T-E18(D1·E1) · T-W11 | 운영 확인 |
+| FR-008 | ui-design SCR-02 나인추가 · api-spec D3·D4·E1 · data-model §3.4 | `apps/api/src/rounds/rounds.rules.ts` · shared `defaultNineExtFee` | T-E15 · T-U01·10 · T-I03 · T-I09 · T-D03 · T-W07·12 | 운영 확인 |
 | FR-010 | ui-design SCR-03·03d · api-spec E1·D1 | `apps/api/src/stats/` (E1) · `apps/web/src/features/calendar/` (`CalendarPage` = 홈 `/`·`DaySheet`) · `shared/ui/TabBar.tsx` | T-E19 · T-E06 · T-U06 · T-W13 · T-W01·02·10 | API·SCR-03(홈)·03d 운영 확인 |
-| FR-011 | ui-design SCR-04·SCR-03 월 합계 · api-spec E1 · data-model §5 | `apps/api/src/stats/` (E1 `summary`) · shared `averagePerRound` · 달력 월 합계 · `apps/web/src/features/stats/` (`StatsPage` SCR-04) | T-E19 · T-U03 · T-W14 · T-W01·02 | E1 API·달력 월 합계 운영 · SCR-04 운영 확인 |
-| FR-040 | ui-design SCR-06·00 · api-spec B1~B4 · architecture §4 · ADR-0004 | `apps/api/src/auth/` · `apps/web/src/` 로그인·깨우기·가드 | T-E08·09·21~25 · T-W04·05·08·09 · T-D05·08 | 구현·운영 확인 완료 |
+| FR-011 | ui-design SCR-04·SCR-03 월 합계 · api-spec E1 · data-model §5 | `apps/api/src/stats/` (E1 `summary`) · shared `averagePerRound` · 달력 월 합계 · `apps/web/src/features/stats/` (`StatsPage` SCR-04) | T-E19 · T-U03 · T-I09 · T-W14 · T-W01·02 | 운영 확인 |
+| FR-040 | ui-design SCR-06·00 · api-spec B1~B4 · architecture §4 · ADR-0004 | `apps/api/src/auth/` · `apps/web/src/` 로그인·깨우기·가드 | T-E08·09·10·21~25 · T-W04·05·08·09 · T-D05·08 | 운영 확인 |
+| NFR-001 | ui-design §1.1(360px·44px 토큰)·§5(30초 흐름) | `shared/styles/theme.css.ts` · `shared/ui/*.css.ts` · 상단·하단 [저장] | T-W01·02(Playwright 전 화면) · T-W03 · T-M01 | 360px·44px 자동 검사 통과 · 30초 사용자 측정은 Phase 4 |
+| NFR-003 | ADR-0005 · architecture §3 · data-model §3 복합 FK · api-spec §3 | Repository 첫 인자 `userId` · `WHERE id AND user_id` · 복합 FK · `SessionGuard` · `OriginCheckMiddleware` | T-E02~07 · T-E10 · T-I02·05 | 통과 |
+| NFR-004 | ADR-0006 · architecture §9 | 저장은 커밋 뒤에만 성공 응답 · `.github/workflows/backup.yml` · `.github/scripts/backup-db.sh` | T-D09 · T-D10 · `rounds.e2e-spec.ts`(AC-N004-1) | 운영 백업 매일 · 복원 연습 통과 |
+| NFR-005 | data-model §4(`integer` + CHECK)·§5 정수 집계 | `database/schema.ts` · `stats.repository.ts` · shared `averagePerRound` | T-I04·09·10 · T-U03 · T-E19 | 통과 |
+| NFR-006 | CLAUDE.md §4 · 이 표 | 커밋 메시지·코드 주석·테스트 이름의 FR·AC ID | 이 표 · test-plan | 유지 중 |
+| NFR-007 | ADR-0002 · ADR-0006 비용 계산 | Cloudflare Workers · Render 무료 1개 · Neon 무료 · GitHub Actions(공개 저장소) | AC-N007-1 (ADR 기록) | 무료 티어로 운영 중 |
 
 ## 변경 이력
 - 2026-11-26 초안 생성 (요구사항 후보 나열)
@@ -225,3 +231,4 @@
 - 2026-12-01 §6 FR-011에 통계 화면(SCR-04) 구현 위치·테스트(T-W14) 기입. 요구사항·인수 조건 변경 없음
 - 2026-12-01 §6 FR-011 상태 "SCR-04 운영 배포"(PR #24, 운영 `version` `5f5df68`). 요구사항·인수 조건 변경 없음
 - 2026-12-01 §6 FR-011 상태 "운영 확인"(사용자 실기기: 통계 탭·달 이동·달력 합계 일치·수정 반영). 요구사항·인수 조건 변경 없음
+- 2026-12-02 §6: FR 상태 문구를 "운영 확인"으로 정리(FR-001·006·007·008·011·040), Must NFR 6줄(NFR-001·003·004·005·006·007) 추가, T-I09·T-E10 연결. 요구사항·인수 조건 변경 없음

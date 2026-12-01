@@ -56,6 +56,7 @@
 - [x] 2026-12-02 **백업 워크플로 (NFR-004·AC-N004-2, 브랜치 `ci/backup`)**: `.github/workflows/backup.yml`(매일 03:00 KST + 수동) + `.github/scripts/backup-db.sh`(postgres:17 이미지로 pg_dump → `--list` → **잡 안의 빈 postgres:17에 실제 복원** → age 암호화 → 아티팩트 90일, 평문은 `/dev/shm`에만, 요약에 행 수만). 로컬 DB·테스트 키로 성공·실패 경우 확인(T-D09 🔶), shellcheck·actionlint 통과. ADR-0006·architecture §9 변경 이력. 사용자: age 설치 완료, **키 생성·`BACKUP_AGE_RECIPIENT` 등록·개인키 보관 진행 중**
 - [x] 2026-12-02 **백업 병합·운영 첫 실행** (PR #26): 키 생성·`BACKUP_AGE_RECIPIENT` 등록(사용자). Actions `Backup DB` 수동 실행 성공 — 아티팩트 `caddy-haru-20261202`(90일), 빈 DB 복원 성공, 요약 행 수 rounds 7 등, 로그에 비밀 없음 (T-D09 ✅). 매일 03:00 KST 예약 실행 시작
 - [x] 2026-12-02 **첫 복원 연습 (T-D10 ✅, AC-N004-2 증거)**: 사용자가 개인키로 복호화 → 로컬 postgres:17에 복원, 행 수·제약 22·인덱스 11 모두 일치. 연습 DB·파일 정리. 다음 연습 2027-03. **→ 백업 2단 완료, 전환 점검 ① 해결**
+- [x] 2026-12-02 **전환 점검 빈칸 메움 (브랜치 `test/phase4-gaps`)**: ② T-I09 `stats.int-spec.ts`(통계 SQL = 행별 합, 정수, 경계) ③ T-E10 `origin.e2e-spec.ts`(상태를 바꾸는 라우트 7개 전부 × 다른 Origin·없음, 새 라우트 누락 감지) ④ T-W01·02 `other-screens.spec.ts`(로그인·깨우기·설정·골프장 추가·수정·DLG-02·없는 주소) — **없는 주소 [홈으로] 42×18px 버그를 잡아 52px로 고침** ⑤ SRS §6 Must NFR 6줄·상태 문구 정리. 테스트 api 205 → 226, E2E 14 → 18. **Phase 3 → 4 전환 조건 충족 — 사용자 승인 대기**
 - [x] 2026-11-27 **ADR-0009 프론트 라이브러리 결정:** React Router · TanStack Query(메모리 캐시만, 저장 재시도 없음, 포커스 시 재요청 끔) · vanilla-extract · Radix Dialog + vaul. 시트 열림 = 주소 `date`, 뒤로 가기 = 닫기
 
 ## 확정된 핵심 사항 (요약)
@@ -99,7 +100,8 @@
    - [x] 달력 SCR-03·날짜 시트 SCR-03d + E1 API (FR-010, 브랜치 `feat/calendar`, 2026-12-01): T-E19·T-U06·T-W13, T-W01·02·10 달력 부분. "찾을 수 없어요" → [달력으로], 하단 탭 바. PR #22 병합·운영 배포 확인(`version` `c88cf7a`). **운영 확인 끝**(사용자 실기기 모두 정상)
    - [x] 통계 SCR-04 (FR-011, 브랜치 `feat/stats-screen`, 2026-12-01): T-W14, T-W01·02 통계 부분. PR #24 병합·운영 배포 확인(`version` `5f5df68`). **운영 확인 끝**(사용자 실기기 모두 정상) → 확인되면 Must 기능 구현 끝
    - [x] Phase 3 → 4 전환 점검 (2026-12-02): 남은 것 5개(위 최근 완료 참고)
-   - [ ] **← 다음 작업** 백업: ~~백업(T-D09·T-D10) 완료~~ → 전환 점검 남은 항목 ②~⑤(T-I09·T-E10 PATCH/DELETE·T-W01·02 나머지 화면·SRS §6 NFR 줄) → Phase 4 전환
+   - [x] 백업(T-D09·T-D10)·전환 점검 남은 항목 ②~⑤ 모두 해결 (2026-12-02)
+   - [ ] **← 다음 작업** Phase 4 전환 승인(사용자) → Phase 4: T-W03 30초 사용자 측정, 운영 문서(복원 절차 등 architecture §9 → 배포·운영 문서), 실사용 시작(M3 2026-12-26)
 5. [ ] (병행, Should) `use-cases.md`의 UC-00, UC-02 ~ UC-07 작성
 6. [ ] 사용자 할 일 (구현 시작 전까지)
    - [x] 카카오 개발자 콘솔 앱 등록 (2026-11-27, **Redirect URI는 임시 주소**)
