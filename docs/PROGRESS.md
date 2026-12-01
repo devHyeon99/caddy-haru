@@ -5,7 +5,7 @@
 
 ## 현재 단계
 
-**Phase 3 — 구현** · M1 설계 확정 2026-11-27 달성 (목표 12-05보다 빠름) · 다음 목표: M3 실사용 2026-12-26
+**Phase 4 — 검증/배포** (2026-12-02 진입, 사용자 승인) · M1 설계 확정 2026-11-27 · **M2 MVP 2026-12-02 달성** (목표 12-19보다 빠름) · 다음 목표: M3 실사용 2026-12-26
 
 ## 최근 완료
 
@@ -57,6 +57,7 @@
 - [x] 2026-12-02 **백업 병합·운영 첫 실행** (PR #26): 키 생성·`BACKUP_AGE_RECIPIENT` 등록(사용자). Actions `Backup DB` 수동 실행 성공 — 아티팩트 `caddy-haru-20261202`(90일), 빈 DB 복원 성공, 요약 행 수 rounds 7 등, 로그에 비밀 없음 (T-D09 ✅). 매일 03:00 KST 예약 실행 시작
 - [x] 2026-12-02 **첫 복원 연습 (T-D10 ✅, AC-N004-2 증거)**: 사용자가 개인키로 복호화 → 로컬 postgres:17에 복원, 행 수·제약 22·인덱스 11 모두 일치. 연습 DB·파일 정리. 다음 연습 2027-03. **→ 백업 2단 완료, 전환 점검 ① 해결**
 - [x] 2026-12-02 **전환 점검 빈칸 메움 (브랜치 `test/phase4-gaps`)**: ② T-I09 `stats.int-spec.ts`(통계 SQL = 행별 합, 정수, 경계) ③ T-E10 `origin.e2e-spec.ts`(상태를 바꾸는 라우트 7개 전부 × 다른 Origin·없음, 새 라우트 누락 감지) ④ T-W01·02 `other-screens.spec.ts`(로그인·깨우기·설정·골프장 추가·수정·DLG-02·없는 주소) — **없는 주소 [홈으로] 42×18px 버그를 잡아 52px로 고침** ⑤ SRS §6 Must NFR 6줄·상태 문구 정리. 테스트 api 205 → 226, E2E 14 → 18. **Phase 3 → 4 전환 조건 충족 — 사용자 승인 대기**
+- [x] 2026-12-02 **Phase 4 진입 (사용자 승인)**: PR #28 병합 뒤 main CI·Deploy API 성공, 운영 `version` `86940c8`. 전환 조건(Must 전부 구현 + 테스트 통과) 충족 → **M2(MVP) 달성**
 - [x] 2026-11-27 **ADR-0009 프론트 라이브러리 결정:** React Router · TanStack Query(메모리 캐시만, 저장 재시도 없음, 포커스 시 재요청 끔) · vanilla-extract · Radix Dialog + vaul. 시트 열림 = 주소 `date`, 뒤로 가기 = 닫기
 
 ## 확정된 핵심 사항 (요약)
@@ -88,7 +89,7 @@
 1. [x] ~~`docs/phase2-architecture` → main 병합~~ (PR #1, 2026-11-27)
 2. [x] ~~모노레포 뼈대~~ (PR #2 병합, CI 통과)
 3. [x] ~~첫 배포~~ (2026-11-27): Render Docker(Singapore 권장, Free) + Worker `caddy-haru` → `https://caddy-haru.eomhh99.workers.dev/api/health` 200. 카카오 Redirect URI 교체 완료(2026-11-28)
-4. [ ] Must 구현 (권장 순서: 인증(DB·세션) → 골프장 → 라운드 → 달력·통계)
+4. [x] Must 구현 (2026-12-02 끝, 권장 순서: 인증(DB·세션) → 골프장 → 라운드 → 달력·통계)
    - [x] 인증 API (PR #4 병합, 2026-11-28) — 운영에서 카카오 로그인 → B4 `id: 1` 확인 (T-D05)
    - [x] 인증 화면 (PR #6 병합, 2026-11-28): 로그인·깨우기·오버레이·가드·로그아웃. 운영 실기기 로그아웃 뒤로 가기(T-W08)·잠든 서버 깨우기(T-D08, PR #9) 확인 2026-11-29
    - [x] 골프장 API (FR-004·006·007, PR #11 병합, 2026-11-29): 스키마·C1~C4·ValidationPipe·격리 테스트(C3·C4). Neon에 마이그레이션 `0001` 적용 확인. 운영 기동은 PR #13에서 고침(아래)
@@ -101,15 +102,20 @@
    - [x] 통계 SCR-04 (FR-011, 브랜치 `feat/stats-screen`, 2026-12-01): T-W14, T-W01·02 통계 부분. PR #24 병합·운영 배포 확인(`version` `5f5df68`). **운영 확인 끝**(사용자 실기기 모두 정상) → 확인되면 Must 기능 구현 끝
    - [x] Phase 3 → 4 전환 점검 (2026-12-02): 남은 것 5개(위 최근 완료 참고)
    - [x] 백업(T-D09·T-D10)·전환 점검 남은 항목 ②~⑤ 모두 해결 (2026-12-02)
-   - [ ] **← 다음 작업** Phase 4 전환 승인(사용자) → Phase 4: T-W03 30초 사용자 측정, 운영 문서(복원 절차 등 architecture §9 → 배포·운영 문서), 실사용 시작(M3 2026-12-26)
-5. [ ] (병행, Should) `use-cases.md`의 UC-00, UC-02 ~ UC-07 작성
-6. [ ] 사용자 할 일 (구현 시작 전까지)
+   - [x] Phase 4 진입 (2026-12-02, 사용자 승인)
+5. [ ] **Phase 4 — 검증/배포** (M3 실사용 2026-12-26까지)
+   - [ ] **← 다음 작업** T-W03 30초 입력 사용자 측정(AC-N001-3): 휴대폰·운영, 서버가 깨어난 뒤 "라운드 추가 → 오버피 입력 → 저장" 3~5회 시간 기록
+   - [ ] 운영 문서 `docs/04-test/operations.md`(가칭): 배포 순서·확인 방법(T-D03 `version`), 복원 절차(architecture §9 → 이관), 분기 복원 연습(다음 2027-03), 예약 백업 60일 꺼짐 대처, 무료 티어 한도 확인
+   - [ ] 실사용 전 정리: 운영 DB 테스트 기록 정리 여부 결정(사용자), 지인 캐디 초대 방법
+   - [ ] (선택) Should: FR-012 연간 그래프·FR-030 연간 요약·FR-031 CSV — 실사용 시작 뒤 우선순위 결정
+6. [ ] (병행, Should) `use-cases.md`의 UC-00, UC-02 ~ UC-07 작성
+7. [ ] 사용자 할 일 (구현 시작 전까지)
    - [x] 카카오 개발자 콘솔 앱 등록 (2026-11-27, **Redirect URI는 임시 주소**)
    - [x] Cloudflare·Render·Neon 계정 준비 (2026-11-27)
    - [ ] **age 키 쌍** — 2026-12-02 생성·`BACKUP_AGE_RECIPIENT` 등록 완료. 복원 연습(T-D10)도 끝남. 남은 것: 개인키 두 곳 보관 확인 뒤 원본 `~/caddy-haru-backup.key` 삭제(선택: `brew uninstall age` — 분기 복원 연습 때 다시 설치). 분기마다 복원 연습(다음 2027-03) 방법: `age-keygen -o ~/caddy-haru-backup.key` → `age-keygen -y ~/caddy-haru-backup.key | gh secret set BACKUP_AGE_RECIPIENT --repo devHyeon99/caddy-haru`(공개키만) → 개인키는 비밀번호 관리자 + 오프라인 보관 → **복원 연습(T-D10) 뒤에** 원본 삭제·`brew uninstall age` (ADR-0006). **실데이터 기록 시작 전에 반드시 완료**
    - [x] ~~**인증 배포 준비**~~ (2026-11-28 완료, Neon PG 17 Singapore, Auto-Deploy 끔 → `deploy-api.yml`): ① Neon 프로젝트(AWS Singapore, PG 17) ② GitHub Secrets `DIRECT_DATABASE_URL`(direct)·`RENDER_DEPLOY_HOOK_URL` ③ Render 환경 변수 `DATABASE_URL`(pooled `-pooler`)·`KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET`·`KAKAO_REDIRECT_URI`·`APP_ORIGIN`, **`PROXY_SECRET`이 Render에도 Worker와 같은 값인지 확인**(없으면 `/api/health` 외 전부 403) ④ Render Auto-Deploy 끄기 ⑤ 병합 후 Actions `Deploy API` 성공 확인 → 실기기 로그인(T-D05)
    - [x] (2026-11-28 완료) Worker 첫 배포 뒤 카카오 Redirect URI를 `https://caddy-haru.eomhh99.workers.dev/api/auth/kakao/callback`으로 바꾸기
-7. [ ] 구현 1주차에 확인: ~~Drizzle 버전 고정, Render 배포 훅·자동 배포 끄기, 카카오 동의 항목 없이 로그인, Worker 프록시 302·여러 `Set-Cookie`~~ (2026-11-28 모두 확인, T-D01·02·04·05). 남은 것: 카카오 로그인 버튼 가이드 원문 대조(가이드 값으로 구현함). ~~iOS 키패드 위 저장 버튼~~ (2026-11-30 실기기 확인, T-M01)
+8. [ ] 구현 1주차에 확인: ~~Drizzle 버전 고정, Render 배포 훅·자동 배포 끄기, 카카오 동의 항목 없이 로그인, Worker 프록시 302·여러 `Set-Cookie`~~ (2026-11-28 모두 확인, T-D01·02·04·05). 남은 것: 카카오 로그인 버튼 가이드 원문 대조(가이드 값으로 구현함). ~~iOS 키패드 위 저장 버튼~~ (2026-11-30 실기기 확인, T-M01)
 
 ## 막힌 것 / 사용자 결정 필요
 
@@ -132,4 +138,5 @@
   - ✅ Must 요구사항 전부 설계에 연결 (SRS §6 "설계 문서" 칸 11개 모두 채움)
   - ✅ open-questions 미해결 0개
   - ⬜ (구현 전 준비, 전환 조건은 아님) 사용자 계정·카카오 앱 등록·age 키 · ✅ 프론트 라이브러리 결정(ADR-0009)
-- Phase 3 → 4: Must 요구사항 전부 구현 + 테스트 통과
+- Phase 3 → 4 (2026-12-02): ✅ **통과** — Must FR 11개 운영 확인, Must NFR 6개 §6 연결, `pnpm check`·Playwright 통과, 백업 2단·복원 연습 완료, test-plan 남은 ⬜·🔶는 Should(T-E06 E2·F1, T-E20)와 Phase 4 항목(T-W03)뿐 (사용자 승인)
+- Phase 4 → 실사용(M3): T-W03 30초 측정 통과, 운영 문서 작성, 사용자가 실데이터 기록 시작
